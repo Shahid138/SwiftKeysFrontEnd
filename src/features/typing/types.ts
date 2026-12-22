@@ -20,6 +20,7 @@ export interface Settings {
 export interface KeyEvent {
   t: number;
   ok: boolean;
+  /** The character that should have been typed. Missing for extra letters. */
   expected?: string;
 }
 
@@ -43,6 +44,8 @@ export interface CharStats {
   missed: number;
 }
 
+export type KeyCounts = Record<string, { hits: number; misses: number }>;
+
 export interface TestResult {
   id: string;
   date: number;
@@ -54,4 +57,9 @@ export interface TestResult {
   consistency: number;
   duration: number; // seconds
   chars: CharStats;
+  /** Per-key counts, by unshifted key. Results saved before this was added lack it. */
+  keys?: KeyCounts;
 }
+
+/** Links the hidden input to the text that acts as its label. */
+export const TYPING_INPUT_ID = "typing-input";

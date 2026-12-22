@@ -1,3 +1,4 @@
+import { createLocalStore, readLocal, writeLocal } from "@/lib/localStore";
 import type { Settings, TestConfig, TestResult } from "./types";
 
 const KEYS = {
@@ -7,7 +8,7 @@ const KEYS = {
   history: "swiftkeys:history",
 } as const;
 
-const HISTORY_LIMIT = 100;
+export const HISTORY_LIMIT = 100;
 
 export const DEFAULT_CONFIG: TestConfig = {
   mode: "time",
@@ -27,62 +28,25 @@ export const DEFAULT_SETTINGS: Settings = {
 export const DEFAULT_CUSTOM_TEXT =
   "The quick brown fox jumps over the lazy dog. Paste or write any text you want to practice here.";
 
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw);
-    return typeof fallback === "object" && fallback !== null && !Array.isArray(fallback)
-      ? { ...fallback, ...parsed }
-      : parsed;
-  } catch {
-    return fallback;
-  }
-}
+export const loadConfig = () => readLocal(KEYS.config, DEFAULT_CONFIG);
+export const saveConfig = (c: TestConfig) => writeLocal(KEYS.config, c);
+export const loadCustomText = () => readLocal(KEYS.custom, DEFAULT_CUSTOM_TEXT);
+export const saveCustomText = (t: string) => writeLocal(KEYS.custom, t);
 
-function write(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage full or unavailable: ignore */
-  }
-}
+export const settingsStore = createLocalStore<Settings>(KEYS.settings, DEFAULT_SETTINGS);
+export const updateSettings = (patch: Partial<Settings>) =>
+  settingsStore.set({ ...settingsStore.get(), ...patch });
 
-export const loadConfig = () => read(KEYS.config, DEFAULT_CONFIG);
-export const saveConfig = (c: TestConfig) => write(KEYS.config, c);
-export const loadSettings = () => read(KEYS.settings, DEFAULT_SETTINGS);
-export const saveSettings = (s: Settings) => write(KEYS.settings, s);
-export const loadCustomText = () => read(KEYS.custom, DEFAULT_CUSTOM_TEXT);
-export const saveCustomText = (t: string) => write(KEYS.custom, t);
-/* History is an external store (localStorage), read with useSyncExternalStore. */
-let historyCache: TestResult[] | null = null;
-const historyListeners = new Set<() => void>();
-
-export function getHistory(): TestResult[] {
-  historyCache ??= read<TestResult[]>(KEYS.history, []);
-  return historyCache;
-}
-
-export function subscribeHistory(listener: () => void) {
-  historyListeners.add(listener);
-  return () => historyListeners.delete(listener);
-}
-
-function setHistory(history: TestResult[]) {
-  historyCache = history;
-  write(KEYS.history, history);
-  historyListeners.forEach((l) => l());
-}
+/** Finished tests, newest first. */
+export const historyStore = createLocalStore<TestResult[]>(KEYS.history, []);
 
 export function addToHistory(result: TestResult) {
-  const current = getHistory();
+  const current = historyStore.get();
   if (current.some((r) => r.id === result.id)) return;
-  setHistory([result, ...current].slice(0, HISTORY_LIMIT));
+  historyStore.set([result, ...current].slice(0, HISTORY_LIMIT));
 }
 
-export function clearHistory() {
-  setHistory([]);
-}
+export const clearHistory = () => historyStore.set([]);
 
 /** Identifies comparable tests, for personal bests. */
 export function configKey(c: TestConfig): string {

@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Race</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&amp;display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          :root {
+            --bg: #dde4e5;
+            --ink: #1e2a30;
+            --mute: #4a5a62;
+            --cap: #fbfcfc;
+            --edge: rgba(30, 42, 48, 0.13);
+            --lip: #1e2a30;
+            --line: #b9c5c8;
+            --dlg: #f1f5f5;
+            --soft: #c6d1d4;
+            --panel: #2b3a42;
+            --todo: #5a6a72;
+            --err: #a8281c;
+            --field: #ffffff;
+            --veil: rgba(221, 228, 229, 0.86);
+            --on: #1e2a30;
+            --case: #2b3a42;
+            --key: #fbfcfc;
+            --key-ink: #1e2a30;
+            --mod: #526772;
+            --mod-ink: #ffffff;
+            --hit: #ffc02e;
+            --hit-ink: #1e2a30;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-theme="dark"] {
+            --bg: #141b1f;
+            --ink: #eef3f4;
+            --mute: #a9b8be;
+            --cap: #31404a;
+            --edge: rgba(0, 0, 0, 0.3);
+            --lip: #05080a;
+            --line: #34444c;
+            --dlg: #202b31;
+            --soft: #22303a;
+            --panel: #222f37;
+            --todo: #8e9ea5;
+            --err: #ff9186;
+            --field: #141b1f;
+            --veil: rgba(20, 27, 31, 0.86);
+          }
+          :root[data-skin="midnight"] {
+            --case: #2a2436;
+            --key: #463d57;
+            --key-ink: #ffffff;
+            --mod: #352e44;
+            --mod-ink: #cfc6dc;
+            --hit: #ffb547;
+            --hit-ink: #1c1825;
+            --kedge: rgba(0, 0, 0, 0.28);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="olive"] {
+            --case: #4c5a46;
+            --key: #f3f4ec;
+            --key-ink: #22291f;
+            --mod: #66755e;
+            --mod-ink: #ffffff;
+            --hit: #f0803c;
+            --hit-ink: #22291f;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="ocean"] {
+            --case: #0e3b52;
+            --key: #ddf0f6;
+            --key-ink: #0b2c3d;
+            --mod: #2a6a88;
+            --mod-ink: #ffffff;
+            --hit: #ff9e6b;
+            --hit-ink: #0b2c3d;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="berry"] {
+            --case: #e79db6;
+            --key: #fff6f9;
+            --key-ink: #4a1530;
+            --mod: #a83e66;
+            --mod-ink: #ffffff;
+            --hit: #63d2c6;
+            --hit-ink: #123a36;
+            --kedge: rgba(74, 21, 48, 0.14);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="terminal"] {
+            --case: #0c110e;
+            --key: #1d2620;
+            --key-ink: #8cf5a8;
+            --mod: #151c18;
+            --mod-ink: #6fbf86;
+            --hit: #8cf5a8;
+            --hit-ink: #0c110e;
+            --kedge: rgba(0, 0, 0, 0.4);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #ffffff;
+          }
+          :root[data-skin="retro"] {
+            --case: #8b8472;
+            --key: #efe9d8;
+            --key-ink: #35301f;
+            --mod: #c0b69e;
+            --mod-ink: #35301f;
+            --hit: #2f6e9e;
+            --hit-ink: #ffffff;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #35301f;
+          }
+          :root[data-skin="fingers"] {
+            --case: #33415f;
+            --key: #ffffff;
+            --key-ink: #1d2740;
+            --mod: #5b6b8e;
+            --mod-ink: #ffffff;
+            --hit: #ffffff;
+            --hit-ink: #1d2740;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: #141b2c;
+            --next-ink: #ffffff;
+            --f1: #ffb9a6;
+            --f2: #ffd98a;
+            --f3: #a8debf;
+            --f4: #a9cbf7;
+          }
+          body {
+            background: var(--bg);
+          }
+          .page {
+            transition:
+              background-color 260ms ease-out,
+              color 260ms ease-out;
+          }
+          .kboff {
+            display: none;
+          }
+          :root[data-keys="off"] .kb,
+          :root[data-keys="off"] .kbon {
+            display: none !important;
+          }
+          :root[data-keys="off"] .kboff {
+            display: inline-flex;
+          }
+          :root[data-keys="off"] .setrow {
+            margin-bottom: 0 !important;
+          }
+          button,
+          textarea {
+            font: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+          a {
+            color: var(--ink);
+            text-decoration: none;
+          }
+          a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 6px;
+          }
+          button:focus-visible,
+          a:focus-visible,
+          textarea:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .case button:focus-visible {
+            outline-color: #ffc02e;
+          }
+          .opt,
+          .key {
+            transition:
+              transform 80ms ease-out,
+              box-shadow 80ms ease-out,
+              background-color 160ms ease-out;
+          }
+          .opt:active {
+            transform: translateY(3px);
+          }
+          .rise {
+            animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+          }
+          @keyframes rise {
+            from {
+              opacity: 0;
+              transform: translateY(14px);
+            }
+          }
+          @keyframes wave {
+            35% {
+              transform: translateY(4px);
+            }
+          }
+          @keyframes blink {
+            50% {
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .text {
+              font-size: 26px !important;
+            }
+            .case {
+              border-radius: 14px !important;
+              padding: 8px !important;
+            }
+            .key {
+              height: 34px !important;
+            }
+            .row {
+              gap: 3px !important;
+            }
+            .leg {
+              font-size: 10px !important;
+            }
+          }
+          .cap {
+            transition: transform 80ms ease-out;
+          }
+          a.cap:hover,
+          a.plain:hover {
+            text-decoration: none;
+          }
+          .cap:active {
+            transform: translateY(3px);
+          }
+          .cap:disabled {
+            opacity: 0.55;
+            cursor: default;
+          }
+          input:focus-visible,
+          select:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .t {
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: clip;
+          }
+          .t th,
+          .t td {
+            text-align: left;
+            padding: 13px 16px 13px 0;
+            border-bottom: 1px solid var(--line);
+            font-weight: 400;
+          }
+          .t thead th {
+            color: var(--mute);
+          }
+          .t tbody tr:last-child td,
+          .t tbody tr:last-child th {
+            border-bottom: 0;
+          }
+          @keyframes hopA {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes hopB {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes skidA {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          @keyframes skidB {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          .dot {
+            animation: pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+          }
+          @keyframes pop {
+            from {
+              transform: scale(0.6);
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .navr {
+              gap: 0 13px !important;
+            }
+            .lk {
+              order: 3;
+              flex: 1 1 100% !important;
+            }
+            .ln {
+              margin-left: auto;
+            }
+            .h1 {
+              font-size: 44px !important;
+            }
+            .wide {
+              overflow-x: auto;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            * {
+              animation: none !important;
+              transition: none !important;
+            }
+          }
+        </style>
+      </helmet>
+      <div
+        class="page"
+        style="
+          min-height: 100vh;
+          box-sizing: border-box;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: Rubik, &quot;Trebuchet MS&quot;, sans-serif;
+          font-size: 17px;
+          line-height: 1.45;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 20px 24px 28px;
+          gap: 20px;
+          position: relative;
+        "
+      >
+        <dc-import
+          name="Nav"
+          active="race"
+          user="{{ true }}"
+          menu="{{ false }}"
+          hint-size="100%,44px"
+          style="width: 100%; max-width: 1080px"
+        ></dc-import>
+        <main
+          style="
+            position: relative;
+            width: 100%;
+            max-width: 1080px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            justify-content: space-between;
+          "
+        >
+          <input
+            id="field"
+            ref="{{inputRef}}"
+            value=""
+            onKeyDown="{{onKey}}"
+            onChange="{{onMobile}}"
+            onFocus="{{onFocus}}"
+            onBlur="{{onBlur}}"
+            aria-label="Typing input"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            style="
+              position: absolute;
+              left: 0;
+              top: 0;
+              width: 1px;
+              height: 1px;
+              padding: 0;
+              border: 0;
+              opacity: 0;
+            "
+          />
+          <div style="flex: 1; display: flex; flex-direction: column; justify-content: center">
+            <sc-if value="{{going}}" hint-placeholder-val="{{ true }}">
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-items: baseline;
+                  justify-content: space-between;
+                  gap: 4px 28px;
+                  margin-bottom: 14px;
+                  font-size: 17px;
+                  color: var(--mute);
+                "
+              >
+                <div style="display: flex; align-items: baseline; gap: 28px">
+                  <span
+                    ><span
+                      style="
+                        font-size: 40px;
+                        font-weight: 600;
+                        color: var(--ink);
+                        font-variant-numeric: tabular-nums;
+                      "
+                      >{{count}}</span
+                    >
+                    {{countLabel}}</span
+                  ><span
+                    ><span
+                      style="
+                        font-weight: 600;
+                        color: var(--ink);
+                        font-variant-numeric: tabular-nums;
+                      "
+                      >{{wpm}}</span
+                    >
+                    wpm</span
+                  ><span
+                    ><span
+                      style="
+                        font-weight: 600;
+                        color: var(--ink);
+                        font-variant-numeric: tabular-nums;
+                      "
+                      >{{acc}}</span
+                    >
+                    accuracy</span
+                  >
+                </div>
+                <span aria-live="polite">{{hint}}</span>
+              </div>
+              <div style="position: relative">
+                <div style="position: relative">
+                  <label
+                    for="field"
+                    class="text"
+                    style="
+                      display: block;
+                      position: relative;
+                      height: 162px;
+                      overflow: hidden;
+                      cursor: text;
+                      user-select: none;
+                      font-size: 34px;
+                      line-height: 54px;
+                    "
+                  >
+                    <div
+                      ref="{{innerRef}}"
+                      style="
+                        position: relative;
+                        transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+                      "
+                    >
+                      <sc-for list="{{words}}" as="w" hint-placeholder-count="30"
+                        ><span style="display: inline-block; white-space: pre"
+                          ><sc-for list="{{w.cs}}" as="c" hint-placeholder-count="5"
+                            ><span data-cur="{{c.cur}}" style="{{c.css}}">{{c.c}}</span></sc-for
+                          ></span
+                        ></sc-for
+                      >
+                      <span
+                        ref="{{caretRef}}"
+                        aria-hidden="true"
+                        style="position: absolute; left: 0; top: 9px; width: 4px; height: 38px; border-radius: 2px; background: var(--ink); transition: transform 90ms ease-out; animation: {{blink}}"
+                      ></span>
+                    </div>
+                  </label>
+                </div>
+                <sc-if value="{{counting}}" hint-placeholder-val="{{ false }}"
+                  ><div
+                    role="status"
+                    style="
+                      position: absolute;
+                      inset: 0;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 16px;
+                      background: var(--veil);
+                    "
+                  >
+                    <sc-for list="{{lights}}" as="l" hint-placeholder-count="3"
+                      ><span style="{{l.css}}">{{l.l}}</span></sc-for
+                    >
+                  </div></sc-if
+                >
+              </div></sc-if
+            >
+            <sc-if value="{{done}}" hint-placeholder-val="{{ false }}"
+              ><div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-items: flex-end;
+                  justify-content: space-between;
+                  gap: 24px 56px;
+                "
+              >
+                <div
+                  role="img"
+                  aria-label="{{podiumText}}"
+                  style="flex: 0 1 420px; display: flex; align-items: flex-end; gap: 12px"
+                >
+                  <sc-for list="{{podium}}" as="p" hint-placeholder-count="3"
+                    ><div
+                      class="rise"
+                      style="flex: 1 1 0; min-width: 0; animation-delay: {{p.delay}}"
+                    >
+                      <div style="width: 86px; max-width: 90%; margin: 0 auto -1px">
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 92 47"
+                          style="display: block; width: 100%; height: auto; overflow: visible"
+                        >
+                          <path
+                            d="M4 34V24Q4 18 10 17L20 15L30 5Q32 3 35 3H55Q58 3 60 5L70 15L83 18Q89 19 89 25V34Q89 37 86 37H7Q4 37 4 34Z"
+                            fill="{{p.color}}"
+                          ></path>
+                          <path
+                            d="M4 31H89V34Q89 37 86 37H7Q4 37 4 34Z"
+                            fill="rgba(30,42,48,.24)"
+                          ></path>
+                          <path d="M27 15L34 8H43V15ZM47 8H54.500L61 15H47Z" fill="#1E2A31"></path>
+                          <rect x="84" y="21" width="5" height="6" rx="2" fill="#FFF6D2"></rect>
+                          <text
+                            x="46"
+                            y="29"
+                            text-anchor="middle"
+                            font-size="13"
+                            font-weight="600"
+                            fill="#1E2A31"
+                          >
+                            {{p.initial}}
+                          </text>
+                          <g
+                            style="transform-box: fill-box; transform-origin: center; transform: rotate({{p.spin}}); transition: transform 160ms linear"
+                          >
+                            <circle
+                              cx="22"
+                              cy="37"
+                              r="8"
+                              fill="#10181C"
+                              stroke="var(--bg)"
+                              stroke-width="1.5"
+                            ></circle>
+                            <path
+                              d="M22 32V42M17 37H27"
+                              stroke="var(--bg)"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                            ></path>
+                          </g>
+                          <g
+                            style="transform-box: fill-box; transform-origin: center; transform: rotate({{p.spin}}); transition: transform 160ms linear"
+                          >
+                            <circle
+                              cx="70"
+                              cy="37"
+                              r="8"
+                              fill="#10181C"
+                              stroke="var(--bg)"
+                              stroke-width="1.5"
+                            ></circle>
+                            <path
+                              d="M70 32V42M65 37H75"
+                              stroke="var(--bg)"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                            ></path>
+                          </g>
+                        </svg>
+                      </div>
+                      <div style="{{p.css}}">
+                        <span style="font-size: 34px; line-height: 1; font-weight: 600"
+                          >{{p.place}}</span
+                        ><span style="font-weight: 500">{{p.name}}</span>
+                      </div>
+                    </div></sc-for
+                  >
+                </div>
+                <div style="flex: 1 1 440px">
+                  <h1
+                    class="h1"
+                    style="
+                      margin: 0 0 18px;
+                      font-size: 52px;
+                      line-height: 1;
+                      font-weight: 600;
+                      letter-spacing: -0.02em;
+                    "
+                  >
+                    {{headline}}
+                  </h1>
+                  <dl
+                    class="rise"
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 12px 36px;
+                      margin: 0;
+                      font-size: 16px;
+                      color: var(--mute);
+                      animation-delay: 80ms;
+                    "
+                  >
+                    <div>
+                      <dt>Speed</dt>
+                      <dd
+                        style="
+                          margin: 4px 0 0;
+                          font-size: 30px;
+                          font-weight: 500;
+                          color: var(--ink);
+                        "
+                      >
+                        {{wpm}} wpm
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Accuracy</dt>
+                      <dd
+                        style="
+                          margin: 4px 0 0;
+                          font-size: 30px;
+                          font-weight: 500;
+                          color: var(--ink);
+                        "
+                      >
+                        {{acc}}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Raw</dt>
+                      <dd
+                        style="
+                          margin: 4px 0 0;
+                          font-size: 30px;
+                          font-weight: 500;
+                          color: var(--ink);
+                        "
+                      >
+                        {{raw}}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Consistency</dt>
+                      <dd
+                        style="
+                          margin: 4px 0 0;
+                          font-size: 30px;
+                          font-weight: 500;
+                          color: var(--ink);
+                        "
+                      >
+                        {{steady}}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Time</dt>
+                      <dd
+                        style="
+                          margin: 4px 0 0;
+                          font-size: 30px;
+                          font-weight: 500;
+                          color: var(--ink);
+                        "
+                      >
+                        {{took}}
+                      </dd>
+                    </div>
+                  </dl>
+                  <div
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      align-items: center;
+                      gap: 12px;
+                      margin-top: 22px;
+                    "
+                  >
+                    <button
+                      type="button"
+                      class="cap"
+                      onClick="{{again}}"
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        box-sizing: border-box;
+                        min-height: 48px;
+                        padding: 0 20px 5px;
+                        border: 0;
+                        border-radius: 10px;
+                        font-size: 16px;
+                        background: #ffc02e;
+                        color: var(--on);
+                        font-weight: 600;
+                        box-shadow:
+                          inset 0 -5px 0 rgba(30, 42, 48, 0.16),
+                          0 2px 0 var(--lip);
+                      "
+                    >
+                      Rematch</button
+                    ><a
+                      class="cap"
+                      href="Room.dc.html"
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        box-sizing: border-box;
+                        min-height: 48px;
+                        padding: 0 20px 5px;
+                        border: 0;
+                        border-radius: 10px;
+                        font-size: 16px;
+                        background: var(--cap);
+                        color: var(--ink);
+                        font-weight: 500;
+                        box-shadow:
+                          inset 0 -5px 0 var(--edge),
+                          0 2px 0 var(--lip);
+                      "
+                      >Back to room</a
+                    ><a
+                      href="Multiplayer.dc.html"
+                      style="
+                        display: inline-flex;
+                        align-items: center;
+                        min-height: 44px;
+                        margin-left: 8px;
+                        text-decoration: underline;
+                        text-underline-offset: 5px;
+                      "
+                      >Leave</a
+                    >
+                  </div>
+                </div>
+              </div></sc-if
+            >
+          </div>
+          <div
+            class="case"
+            role="group"
+            aria-label="Race progress"
+            style="
+              overflow: hidden;
+              background: var(--panel);
+              color: #ffffff;
+              border-radius: 22px;
+              padding: 18px 20px 20px;
+              display: flex;
+              flex-direction: column;
+              gap: 14px;
+              box-shadow: 0 18px 30px -18px rgba(30, 42, 48, 0.55);
+            "
+          >
+            <sc-for list="{{lanes}}" as="p" hint-placeholder-count="4"
+              ><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px">
+                <span style="flex: 0 0 60px; font-weight: {{p.weight}}">{{p.name}}</span
+                ><span
+                  class="lk"
+                  role="img"
+                  aria-label="{{p.label}}"
+                  style="flex: 1 1 260px; min-width: 0"
+                  ><span
+                    style="
+                      display: block;
+                      position: relative;
+                      height: 50px;
+                      border-radius: 8px;
+                      overflow: hidden;
+                      background: #131c21;
+                    "
+                    ><span
+                      style="
+                        position: absolute;
+                        left: 14px;
+                        right: 30px;
+                        top: 50%;
+                        height: 3px;
+                        margin-top: 4px;
+                        background: repeating-linear-gradient(
+                          90deg,
+                          #8a989e 0 22px,
+                          transparent 22px 44px
+                        );
+                      "
+                    ></span
+                    ><span
+                      style="
+                        position: absolute;
+                        right: 6px;
+                        top: 0;
+                        bottom: 0;
+                        width: 18px;
+                        background: repeating-conic-gradient(#fbfcfd 0 25%, #131c21 0 50%) 0 0 /
+                          12px 12px;
+                      "
+                    ></span
+                    ><span
+                      style="position: absolute; left: 0; bottom: 5px; width: 100%; transform: translateX({{p.x}}); transition: transform 160ms linear"
+                      ><span style="display: block; width: 76px; animation: {{p.anim}}"
+                        ><svg
+                          aria-hidden="true"
+                          viewBox="0 0 92 47"
+                          style="display: block; width: 76px; height: 39px; overflow: visible"
+                        >
+                          <path
+                            d="M4 34V24Q4 18 10 17L20 15L30 5Q32 3 35 3H55Q58 3 60 5L70 15L83 18Q89 19 89 25V34Q89 37 86 37H7Q4 37 4 34Z"
+                            fill="{{p.color}}"
+                          ></path>
+                          <path
+                            d="M4 31H89V34Q89 37 86 37H7Q4 37 4 34Z"
+                            fill="rgba(30,42,48,.24)"
+                          ></path>
+                          <path d="M27 15L34 8H43V15ZM47 8H54.500L61 15H47Z" fill="#1E2A31"></path>
+                          <rect x="84" y="21" width="5" height="6" rx="2" fill="#FFF6D2"></rect>
+                          <text
+                            x="46"
+                            y="29"
+                            text-anchor="middle"
+                            font-size="13"
+                            font-weight="600"
+                            fill="#1E2A31"
+                          >
+                            {{p.initial}}
+                          </text>
+                          <g
+                            style="transform-box: fill-box; transform-origin: center; transform: rotate({{p.spin}}); transition: transform 160ms linear"
+                          >
+                            <circle
+                              cx="22"
+                              cy="37"
+                              r="8"
+                              fill="#10181C"
+                              stroke="var(--bg)"
+                              stroke-width="1.5"
+                            ></circle>
+                            <path
+                              d="M22 32V42M17 37H27"
+                              stroke="var(--bg)"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                            ></path>
+                          </g>
+                          <g
+                            style="transform-box: fill-box; transform-origin: center; transform: rotate({{p.spin}}); transition: transform 160ms linear"
+                          >
+                            <circle
+                              cx="70"
+                              cy="37"
+                              r="8"
+                              fill="#10181C"
+                              stroke="var(--bg)"
+                              stroke-width="1.5"
+                            ></circle>
+                            <path
+                              d="M70 32V42M65 37H75"
+                              stroke="var(--bg)"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                            ></path>
+                          </g></svg></span></span></span
+                  ><span
+                    style="
+                      display: block;
+                      height: 8px;
+                      margin-top: 6px;
+                      border-radius: 4px;
+                      overflow: hidden;
+                      background: #526772;
+                    "
+                    ><span
+                      style="display: block; height: 100%; border-radius: 4px; background: {{p.color}}; transform: translateX({{p.fill}}); transition: transform 160ms linear"
+                    ></span></span></span
+                ><span
+                  class="ln"
+                  style="
+                    flex: 0 0 76px;
+                    line-height: 1.35;
+                    text-align: right;
+                    font-variant-numeric: tabular-nums;
+                  "
+                  ><span style="font-weight: 600">{{p.big}}</span><br />{{p.note}}</span
+                >
+              </div></sc-for
+            >
+          </div>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"preview": {"editor": "boolean", "default": true, "section": "Preview"}, "view": {"editor": null}, "$preview": {"width": 1280, "height": 800}}'
+    >
+      // Theme, skin and keyboard visibility live on the page's root element, so every
+      // part of the screen follows them. They are remembered between screens.
+      const prefs = {
+        read(props = {}) {
+          const d = document.documentElement.dataset;
+          [['mode', 'light'], ['skin', 'classic'], ['keys', 'on']].forEach(([k, start]) => {
+            if (props[k]) d[k] = props[k];
+            else if (!d[k]) { let v = null; try { v = localStorage.getItem('swiftkeys:' + k); } catch (e) { /* storage is off */ } d[k] = v || start; }
+          });
+          prefs.paint();
+          return { mode: d.mode, skin: d.skin, keys: d.keys, theme: d.theme };
+        },
+        paint() {
+          const d = document.documentElement.dataset;
+          d.theme = d.mode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : d.mode;
+        },
+        set(k, v) {
+          document.documentElement.dataset[k] = v;
+          try { localStorage.setItem('swiftkeys:' + k, v); } catch (e) { /* storage is off */ }
+          prefs.paint();
+          dispatchEvent(new Event('swiftkeys-prefs'));
+        }
+      };
+      const SEED = 58;
+      const TEXT = 'each morning they walk down to the water and look over the field where the house stood before the road was made for the city'.split(' ');
+      const RIVALS = [{ name: 'Mika', wpm: 61, color: '#8CC4E4' }, { name: 'Jonas', wpm: 78, color: '#A3D3A2' }, { name: 'Priya', wpm: 54, color: '#CDB2E8' }];
+      const TOTAL = TEXT.join(' ').length;
+      const NTH = ['1st', '2nd', '3rd', '4th'];
+      const WORDS = 'time person year way day thing world life hand part place work week case point fact group problem number company system program question night state water power money story issue side kind head house service friend minute hour game line end member city community name team idea body level office door health art history change morning reason moment air teacher force music market sense plan interest effect control care field role effort rate heart light voice mind price view road value building action model season record paper space ground form event matter center project need the of and to in is you that it was for on are as with they at be this have from or one had by word but not what all were we when your can there use an each which how if will up other about out many then them these so some would make like into has look two more write go see could people than first been call who its now find long down did get come made may over new sound take only little know live back give most very after our just good sentence think say great where help'.split(' ');
+      const QUOTES = {
+        short: [['Simplicity is the soul of efficiency.', 'Austin Freeman'], ['Well begun is half done.', 'Aristotle'], ['The journey of a thousand miles begins with one step.', 'Lao Tzu']],
+        medium: [['All happy families are alike; each unhappy family is unhappy in its own way.', 'Leo Tolstoy, Anna Karenina'], ['It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.', 'Jane Austen, Pride and Prejudice']],
+        long: [['Call me Ishmael. Some years ago, never mind how long precisely, having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world.', 'Herman Melville, Moby-Dick']]
+      };
+      const AMTS = { time: [15, 30, 60, 120], words: [10, 25, 50, 100], quote: ['short', 'medium', 'long'] };
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clock = () => performance.now();
+
+      function makeWords(n, s) {
+        const out = [];
+        let start = true;
+        for (let i = 0; i < n; i++) {
+          let w = pick(WORDS);
+          if (w === out[i - 1]) w = pick(WORDS);
+          if (s.numbers && Math.random() < 0.12) w = String(Math.floor(Math.random() * 2000));
+          if (s.punct) {
+            if (start) w = w[0].toUpperCase() + w.slice(1);
+            start = false;
+            const r = Math.random();
+            if (r < 0.1) { w += pick(['.', '.', '?', '!']); start = true; } else if (r < 0.2) w += pick([',', ',', ';', ':']);
+          }
+          out.push(w);
+        }
+        return out;
+      }
+
+      function step(s, ch, now) {
+        if (s.status === 'done') return s;
+        const i = s.typed.length, w = s.words[i] || '';
+        if (ch === ' ' && !s.input) return s;
+        const start = s.status === 'idle' ? now : s.start;
+        const at = now - start;
+        const prev = s.log.length ? s.log[s.log.length - 1].t : null;
+        const d = prev === null ? 170 : Math.max(30, at - prev);
+        let n = { ...s, start, now, status: 'run' };
+        if (ch === ' ') {
+          const ok = s.input === w;
+          n.typed = [...s.typed, s.input];
+          n.dts = [...s.dts, [...s.cd, d]];
+          n.input = ''; n.cd = [];
+          n.log = [...s.log, { t: at, d, ok, x: ' ' }];
+          if (!s.limit && n.typed.length >= s.words.length) return finish(n, now);
+          if (s.limit && n.words.length - n.typed.length < 40) n.words = [...n.words, ...makeWords(40, s)];
+          return n;
+        }
+        if (s.input.length >= w.length + 6) return s;
+        const x = w[s.input.length], ok = ch === x;
+        n.input = s.input + ch;
+        n.cd = [...s.cd, d];
+        n.log = [...s.log, { t: at, d, ok, x }];
+        if (!s.limit && i === s.words.length - 1 && n.input === w) {
+          n.typed = [...s.typed, n.input]; n.dts = [...s.dts, n.cd]; n.input = ''; n.cd = [];
+          return finish(n, now);
+        }
+        return n;
+      }
+      function back(s, whole) {
+        if (s.status === 'done') return s;
+        if (s.input) return { ...s, input: whole ? '' : s.input.slice(0, -1), cd: whole ? [] : s.cd.slice(0, -1) };
+        const i = s.typed.length - 1;
+        if (i < 0 || s.typed[i] === s.words[i]) return s;
+        const p = s.typed[i];
+        return { ...s, typed: s.typed.slice(0, i), dts: s.dts.slice(0, i), input: whole ? '' : p, cd: whole ? [] : s.dts[i].slice(0, p.length) };
+      }
+      const finish = (s, at) => ({ ...s, status: 'done', now: at });
+
+      function calc(s) {
+        const ms = Math.max(1, s.now - s.start);
+        let c = 0;
+        s.typed.forEach((t, i) => { if (t === s.words[i]) c += t.length + 1; });
+        const cur = s.words[s.typed.length] || '';
+        if (s.input && cur.startsWith(s.input)) c += s.input.length;
+        const good = s.log.filter((k) => k.ok).length;
+        const live = s.log.length > 0;
+        const per = [];
+        s.log.forEach((k) => { const q = Math.floor(k.t / 1000); per[q] = (per[q] || 0) + 1; });
+        const v = Array.from(per, (x) => x || 0);
+        if (v.length > 1 && ms % 1000 < 500) v.pop();
+        const m = v.reduce((a, b) => a + b, 0) / (v.length || 1);
+        const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1));
+        const cv = m ? sd / m : 0;
+        const miss = {};
+        s.log.forEach((k) => { if (!k.ok && k.x) miss[k.x] = (miss[k.x] || 0) + 1; });
+        return {
+          secs: live ? ms / 1000 : 0, chars: c,
+          wpm: live && ms > 600 ? Math.round(c / 5 / (ms / 60000)) : 0,
+          raw: live && ms > 600 ? Math.round(s.log.length / 5 / (ms / 60000)) : 0,
+          acc: live ? Math.round((good / s.log.length) * 100) : 100,
+          steady: Math.max(0, Math.round((1 - Math.tanh(cv + cv ** 3 / 3 + cv ** 5 / 5)) * 100)),
+          miss: Object.entries(miss).sort((a, b) => b[1] - a[1])
+        };
+      }
+
+      class Component extends DCLogic {
+        constructor(props) {
+          super(props);
+          prefs.read(props);
+          const base = { mode: 'time', time: 30, words_: 25, quote: 'short', punct: false, numbers: false, sound: false, live: true, focused: false, caps: false, editing: false, panel: props.view === 'skins', custom: 'The quick brown fox jumps over the lazy dog. Paste or write any text you want to practice here.', best: 0, prevBest: 0, down: null, count: 0, pace: 50, demo: true };
+          this.state = { ...base, ...this.seed(props.view === 'result' ? 999 : SEED) };
+          if (props.view === 'result') { const w = calc(this.state).wpm; Object.assign(this.state, { demo: false, best: w, prevBest: w - 6 }); }
+          if (props.view === 'custom') this.state.editing = true;
+          this.setInner = (el) => { this.inner = el; };
+          this.setCaret = (el) => { this.caret = el; };
+          this.setInput = (el) => { this.field = el; };
+          this.setA = (el) => { this.markA = el; };
+          this.setB = (el) => { this.markB = el; };
+          this.setDraft = (el) => { if (el) el.focus({ preventScroll: true }); };
+          this.onKey = (e) => this.key(e);
+          this.onFocus = () => { if (this.state.demo) this.fresh(); else this.setState({ focused: true }); };
+          this.onBlur = () => this.setState({ focused: false });
+          this.onMobile = (e) => { for (const ch of e.target.value) this.hit(ch); };
+          this.again = () => this.fresh({});
+          this.repeat = () => this.fresh({}, false, this.state.words);
+        }
+        blank(words, source, limit) {
+          return { words, source, limit, typed: [], dts: [], input: '', cd: [], log: [], status: 'idle', start: 0, now: 0 };
+        }
+        componentDidMount() {
+          this.layout();
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.layout());
+          if (typeof ResizeObserver !== 'undefined' && this.inner && this.inner.parentElement) { this.ro = new ResizeObserver(() => this.layout()); this.ro.observe(this.inner.parentElement); }
+          this.tick = setInterval(() => {
+            const s = this.state;
+            if (s.status !== 'run' || (s.demo && this.still())) return;
+            const now = clock();
+            if (s.limit && now - s.start >= s.limit * 1000) {
+              if (s.demo) this.setState(this.seed()); else this.end(finish(s, s.start + s.limit * 1000));
+            } else this.setState({ now });
+          }, 100);
+          this.auto();
+        }
+        componentDidUpdate() { this.layout(); }
+        componentWillUnmount() { clearInterval(this.tick); clearInterval(this.cd); clearTimeout(this.bot); clearTimeout(this.up); if (this.ro) this.ro.disconnect(); }
+        still() { return calm() || this.props.preview === false; }
+        auto() {
+          clearTimeout(this.bot);
+          if (!this.state.demo) return;
+          this.bot = setTimeout(() => {
+            const s = this.state;
+            if (!s.demo) return;
+            if (!this.still()) {
+              if (s.typed.length >= s.words.length) this.setState(this.seed());
+              else {
+                const w = s.words[s.typed.length];
+                if (s.input && !w.startsWith(s.input)) this.setState(back(s));
+                else {
+                  const ch = s.input.length >= w.length ? ' ' : w[s.input.length];
+                  this.hit(ch !== ' ' && Math.random() < 0.025 ? pick([...'aeinrst']) : ch, true);
+                }
+              }
+            }
+            this.auto();
+          }, 95 + Math.random() * 130 + (Math.random() < 0.08 ? 180 : 0));
+        }
+        press(k, ok) {
+          clearTimeout(this.up);
+          this.setState({ down: { k: k.toLowerCase(), ok } });
+          this.up = setTimeout(() => this.setState({ down: null }), 110);
+        }
+        end(n) {
+          const r = calc(n);
+          this.setState({ ...n, prevBest: this.state.best, best: Math.max(this.state.best, r.wpm) });
+        }
+        key(e) {
+          const s = this.state;
+          if (e.getModifierState) { const caps = e.getModifierState('CapsLock'); if (caps !== s.caps) this.setState({ caps }); }
+          if (e.key === 'Escape' || (e.key === 'Tab' && !e.shiftKey) || (e.key === 'Enter' && s.status === 'done')) { e.preventDefault(); e.stopPropagation(); this.fresh({}); return; }
+          if (e.key === 'Backspace') { e.preventDefault(); this.press('back', true); this.setState(back(s, e.ctrlKey || e.altKey || e.metaKey)); return; }
+          if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+          e.preventDefault();
+          this.hit(e.key);
+        }
+        click(ok) {
+          try {
+            this.ctx = this.ctx || new AudioContext();
+            const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = ok ? 'triangle' : 'square';
+            o.frequency.setValueAtTime(ok ? 620 + Math.random() * 120 : 160, t);
+            g.gain.setValueAtTime(ok ? 0.08 : 0.05, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + (ok ? 0.045 : 0.09));
+            o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + 0.1);
+          } catch (err) { /* no audio here */ }
+        }
+        chars(s) {
+          const at = s.typed.length;
+          return s.words.map((w, i) => {
+            const past = i < at, cur = i === at, str = past ? s.typed[i] : cur ? s.input : null;
+            const ds = past ? s.dts[i] : cur ? s.cd : [];
+            const len = Math.max(w.length, str ? str.length : 0);
+            const cs = [];
+            for (let j = 0; j <= len; j++) {
+              const space = j === len;
+              let st = 'todo';
+              if (space) st = past ? (str === w ? 'ok' : 'bad') : 'todo';
+              else if (str !== null && j < str.length) st = str[j] === w[j] ? 'ok' : 'bad';
+              else if (past) st = 'bad';
+              const d = space ? (past ? ds[ds.length - 1] : 0) : ds[j];
+              cs.push({ c: space ? ' ' : w[j] || str[j], cur: cur && j === s.input.length ? '1' : '0', ...this.ink(st, d, space) });
+            }
+            return { cs };
+          });
+        }
+        common() {
+          const s = this.state, r = calc(s), done = s.status === 'done';
+          const set = (p) => () => this.fresh(p);
+          const opt = (label, on, go) => ({ label: String(label), on, go, ...this.look(on) });
+          const field = { time: 'time', words: 'words_', quote: 'quote' }[s.mode];
+          const edit = () => { this.draft = s.custom; this.setState({ editing: true }); };
+          return {
+            s, r, done, going: !done,
+            innerRef: this.setInner, caretRef: this.setCaret, inputRef: this.setInput, aRef: this.setA, bRef: this.setB,
+            onKey: this.onKey, onFocus: this.onFocus, onBlur: this.onBlur, onMobile: this.onMobile, again: this.again, repeat: this.repeat,
+            words: done ? [] : this.chars(s),
+            modes: ['time', 'words', 'quote', 'custom'].map((m) => opt(m, s.mode === m, m === 'custom' ? edit : set({ mode: m }))),
+            amts: s.mode === 'custom' ? [opt('edit text', false, edit)] : AMTS[s.mode].map((a) => opt(a, s[field] === a, set({ [field]: a }))),
+            mods: s.mode === 'time' || s.mode === 'words' ? [opt('punctuation', s.punct, set({ punct: !s.punct })), opt('numbers', s.numbers, set({ numbers: !s.numbers }))] : [],
+            extras: [opt('key sound', s.sound, () => this.setState({ sound: !s.sound })), opt('live stats', s.live, () => this.setState({ live: !s.live })), opt('keyboard', s.panel, () => this.setState({ panel: !s.panel }))],
+            count: s.limit ? String(Math.max(0, Math.ceil(s.limit - r.secs))) : `${s.typed.length}/${s.words.length}`,
+            countLabel: s.limit ? 'seconds left' : 'words',
+            wpm: s.live || done ? String(r.wpm) : '–', acc: s.live || done ? r.acc + '%' : '–',
+            raw: String(r.raw), steady: r.steady + '%', took: Math.round(r.secs) + 's',
+            caps: s.caps, hasSource: done && !!s.source, source: s.source,
+            misses: r.miss.slice(0, 6).map(([k, n]) => ({ k: k === ' ' ? 'space' : k, n: '×' + n })), hasMiss: r.miss.length > 0, clean: r.miss.length === 0,
+            verdict: !s.prevBest ? 'First result this session' : r.wpm > s.prevBest ? `New best, up from ${s.prevBest}` : `Your best is ${s.best}`,
+            hint: s.demo ? 'Preview run. Click the text to type.' : !s.focused ? 'Paused. Click the text to keep typing.' : s.status === 'idle' ? 'Start typing when you are ready.' : 'Tab or Esc for a new test.',
+            panel: s.panel, closePanel: () => this.setState({ panel: false }),
+            editing: s.editing, custom: s.custom,
+            onDraft: (e) => { this.draft = e.target.value; },
+            draftRef: this.setDraft,
+            onDraftKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.setState({ editing: false }); } },
+            cancel: () => this.setState({ editing: false }),
+            save: () => { const t = (this.draft || '').replace(/\s+/g, ' ').trim(); if (t) this.fresh({ custom: t, mode: 'custom', editing: false }); }
+          };
+        }
+        wrapLayout(lh) {
+          if (!this.inner || !this.caret) return;
+          const cur = this.inner.querySelector('[data-cur="1"]');
+          if (!cur) return;
+          const line = Math.floor((cur.offsetTop + 2) / lh);
+          this.inner.style.transform = `translateY(${-Math.max(0, line - 1) * lh}px)`;
+          this.caret.style.transform = `translate(${cur.offsetLeft - 1}px, ${line * lh}px)`;
+        }
+        ink(st) {
+          return { css: { todo: 'color: var(--todo)', ok: 'color: var(--ink); font-weight: 500', bad: 'color: var(--err); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px' }[st] };
+        }
+        look() { return {}; }
+        layout() { this.wrapLayout(54); }
+        // Same engine as the typing test, with a fixed text and three rivals.
+        seed(n = SEED) {
+          let s = this.blank(TEXT.slice(), '', null), t = 1;
+          const gaps = [150, 128, 176, 142, 195, 134, 160, 210, 138, 152];
+          [...TEXT.join(' ').slice(0, n)].forEach((ch, i) => { t += gaps[i % 10] + (ch === ' ' ? 40 : 0); if (i === 41) { s = step(s, 'x', t); t += 260; s = back(s); } s = step(s, ch, t); });
+          const shift = clock() - s.now;
+          return { ...s, start: s.start + shift, now: s.now + shift };
+        }
+        fresh() {
+          clearInterval(this.cd);
+          this.setState({ ...this.blank(TEXT.slice(), '', null), demo: false, focused: true, count: 3 });
+          setTimeout(() => this.field && this.field.focus({ preventScroll: true }), 30);
+          this.cd = setInterval(() => {
+            const c = this.state.count - 1;
+            if (c > 0) { this.setState({ count: c }); return; }
+            clearInterval(this.cd);
+            const now = clock();
+            this.setState({ count: 0, status: 'run', start: now, now });
+          }, 800);
+        }
+        hit(ch, bot) {
+          const s = this.state;
+          if (s.count > 0 || s.status !== 'run') return;
+          const n = step(s, ch, clock());
+          if (n === s) return;
+          if (n.status === 'done') { if (bot) this.setState(this.seed()); else this.setState(n); } else this.setState(n);
+        }
+        renderVals() {
+          const v = this.common(), s = v.s, counting = s.count > 0;
+          const secs = v.r.secs, ends = [];
+          // Distance driven, 0 to 1. A typo stops your car until you fix it.
+          const word = s.words[s.typed.length] || '';
+          let good = 0;
+          while (good < s.input.length && s.input[good] === word[good]) good++;
+          const mine = v.done ? 1 : (s.words.slice(0, s.typed.length).join(' ').length + (s.typed.length ? 1 : 0) + good) / TOTAL;
+          const stuck = good < s.input.length;
+          const all = [{ name: 'You', initial: 'A', you: true, color: '#FFC02E', wpm: v.r.wpm, p: mine, end: v.done ? secs : 9999 }]
+            .concat(RIVALS.map((r) => { const end = TOTAL / 5 / r.wpm * 60; return { ...r, initial: r.name[0], end, p: v.done ? 1 : Math.min(1, secs / end) }; }));
+          const order = all.slice().sort((a, b) => a.end - b.end);
+          const place = (p) => order.indexOf(p);
+          // Two copies of each animation take turns so it replays on every key.
+          const side = s.log.length % 2 ? 'A' : 'B';
+          const lanes = (v.done ? order : all).map((p) => ({
+            name: p.name, initial: p.initial, color: p.color, weight: p.you ? '600' : '400', label: `${p.name}: ${Math.round(p.p * 100)}% of the way`,
+            big: p.p === 1 ? NTH[place(p)] : `${Math.floor(p.p * 100)}%`, note: `${secs ? p.wpm : 0} wpm`, fill: `${(p.p - 1) * 100}%`,
+            x: `calc(${p.p} * (100% - 78px))`, spin: `${Math.round(p.p * 3200)}deg`,
+            anim: v.done ? 'none' : p.you && s.log.length ? (stuck ? `skid${side} 220ms ease-out` : `hop${side} 130ms ease-out`) : 'none',
+          }));
+          const size = [156, 126, 100];
+          const podium = [1, 0, 2].map((i) => ({
+            place: NTH[i], name: order[i].name, color: order[i].color, initial: order[i].initial, spin: '0deg', delay: `${[240, 120, 0][i]}ms`,
+            css: `height: ${size[i]}px; box-sizing: border-box; padding: 16px 16px 24px; border-radius: 16px; display: flex; flex-direction: column; justify-content: space-between; color: ${order[i].you ? 'var(--on)' : 'var(--ink)'}; background: ${order[i].you ? '#FFC02E' : 'var(--cap)'}; box-shadow: inset 0 -12px 0 var(--edge), 0 3px 0 var(--lip)`
+          }));
+          const at = place(all[0]);
+          return {
+            ...v, lanes, podium, counting, podiumText: order.slice(0, 3).map((p, i) => `${NTH[i]} ${p.name}`).join(', '),
+            headline: at === 0 ? 'You won!' : `You came ${NTH[at]}`,
+            hint: s.demo ? 'Preview race. Click the text to race.' : counting ? 'Get ready' : stuck ? 'Fix the typo to get moving.' : !s.focused ? 'Click the text to keep typing.' : 'Go!',
+            lights: [3, 2, 1].map((l) => { const lit = s.count <= l; return { l: String(l), css: `width: 104px; height: 104px; box-sizing: border-box; padding-bottom: ${lit ? 2 : 12}px; border-radius: 18px; display: grid; place-items: center; font-size: 52px; font-weight: 600; color: ${lit ? 'var(--on)' : 'var(--ink)'}; background: ${lit ? '#FFC02E' : 'var(--cap)'}; box-shadow: inset 0 ${lit ? -2 : -13}px 0 rgba(30,42,48,.16), 0 3px 0 var(--lip); transform: translateY(${lit ? 7 : 0}px); transition: transform 90ms ease-out, background-color 90ms ease-out` }; }),
+            blink: 'none'
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

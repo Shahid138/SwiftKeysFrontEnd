@@ -1,5 +1,6 @@
 import type { EngineState } from "./engine";
-import type { CharStats, PerSecondPoint } from "./types";
+import { keyFor } from "@/features/keyboard/layout";
+import type { CharStats, KeyCounts, PerSecondPoint } from "./types";
 
 const wpmOf = (chars: number, ms: number) => (ms > 0 ? chars / 5 / (ms / 60000) : 0);
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -95,12 +96,27 @@ export function perSecond(s: EngineState): PerSecondPoint[] {
   return points;
 }
 
-export function missedKeys(s: EngineState, limit = 6) {
-  const counts = new Map<string, number>();
+/** Hits and misses for every key that was asked for. */
+export function keyCounts(s: EngineState): KeyCounts {
+  const counts: KeyCounts = {};
   for (const k of s.keyLog) {
-    if (!k.ok && k.expected) counts.set(k.expected, (counts.get(k.expected) ?? 0) + 1);
+    if (!k.expected) continue;
+    const c = (counts[keyFor(k.expected)] ??= { hits: 0, misses: 0 });
+    if (k.ok) c.hits++;
+    else c.misses++;
   }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit);
+  return counts;
+}
+
+/** Race distance from 0 to 1: characters that are right, up to the first typo. */
+export function raceProgress(s: EngineState): { progress: number; stuck: boolean } {
+  if (s.status === "finished") return { progress: 1, stuck: false };
+  const target = s.words[s.typed.length] ?? "";
+  let good = 0;
+  while (good < s.input.length && s.input[good] === target[good]) good++;
+  const before = s.typed.reduce((sum, w) => sum + w.length + 1, 0);
+  const total = s.words.join(" ").length;
+  return { progress: total ? (before + good) / total : 0, stuck: good < s.input.length };
 }
 
 export function finalStats(s: EngineState) {
@@ -121,6 +137,8 @@ export function finalStats(s: EngineState) {
     duration: round1(ms / 1000),
     chars: charStats(s),
     series,
-    missed: missedKeys(s),
+    keys: keyCounts(s),
   };
 }
+
+export type FinalStats = ReturnType<typeof finalStats>;

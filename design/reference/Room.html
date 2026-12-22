@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Race room</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&amp;display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          :root {
+            --bg: #dde4e5;
+            --ink: #1e2a30;
+            --mute: #4a5a62;
+            --cap: #fbfcfc;
+            --edge: rgba(30, 42, 48, 0.13);
+            --lip: #1e2a30;
+            --line: #b9c5c8;
+            --dlg: #f1f5f5;
+            --soft: #c6d1d4;
+            --panel: #2b3a42;
+            --todo: #5a6a72;
+            --err: #a8281c;
+            --field: #ffffff;
+            --veil: rgba(221, 228, 229, 0.86);
+            --on: #1e2a30;
+            --case: #2b3a42;
+            --key: #fbfcfc;
+            --key-ink: #1e2a30;
+            --mod: #526772;
+            --mod-ink: #ffffff;
+            --hit: #ffc02e;
+            --hit-ink: #1e2a30;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-theme="dark"] {
+            --bg: #141b1f;
+            --ink: #eef3f4;
+            --mute: #a9b8be;
+            --cap: #31404a;
+            --edge: rgba(0, 0, 0, 0.3);
+            --lip: #05080a;
+            --line: #34444c;
+            --dlg: #202b31;
+            --soft: #22303a;
+            --panel: #222f37;
+            --todo: #8e9ea5;
+            --err: #ff9186;
+            --field: #141b1f;
+            --veil: rgba(20, 27, 31, 0.86);
+          }
+          :root[data-skin="midnight"] {
+            --case: #2a2436;
+            --key: #463d57;
+            --key-ink: #ffffff;
+            --mod: #352e44;
+            --mod-ink: #cfc6dc;
+            --hit: #ffb547;
+            --hit-ink: #1c1825;
+            --kedge: rgba(0, 0, 0, 0.28);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="olive"] {
+            --case: #4c5a46;
+            --key: #f3f4ec;
+            --key-ink: #22291f;
+            --mod: #66755e;
+            --mod-ink: #ffffff;
+            --hit: #f0803c;
+            --hit-ink: #22291f;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="ocean"] {
+            --case: #0e3b52;
+            --key: #ddf0f6;
+            --key-ink: #0b2c3d;
+            --mod: #2a6a88;
+            --mod-ink: #ffffff;
+            --hit: #ff9e6b;
+            --hit-ink: #0b2c3d;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="berry"] {
+            --case: #e79db6;
+            --key: #fff6f9;
+            --key-ink: #4a1530;
+            --mod: #a83e66;
+            --mod-ink: #ffffff;
+            --hit: #63d2c6;
+            --hit-ink: #123a36;
+            --kedge: rgba(74, 21, 48, 0.14);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="terminal"] {
+            --case: #0c110e;
+            --key: #1d2620;
+            --key-ink: #8cf5a8;
+            --mod: #151c18;
+            --mod-ink: #6fbf86;
+            --hit: #8cf5a8;
+            --hit-ink: #0c110e;
+            --kedge: rgba(0, 0, 0, 0.4);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #ffffff;
+          }
+          :root[data-skin="retro"] {
+            --case: #8b8472;
+            --key: #efe9d8;
+            --key-ink: #35301f;
+            --mod: #c0b69e;
+            --mod-ink: #35301f;
+            --hit: #2f6e9e;
+            --hit-ink: #ffffff;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #35301f;
+          }
+          :root[data-skin="fingers"] {
+            --case: #33415f;
+            --key: #ffffff;
+            --key-ink: #1d2740;
+            --mod: #5b6b8e;
+            --mod-ink: #ffffff;
+            --hit: #ffffff;
+            --hit-ink: #1d2740;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: #141b2c;
+            --next-ink: #ffffff;
+            --f1: #ffb9a6;
+            --f2: #ffd98a;
+            --f3: #a8debf;
+            --f4: #a9cbf7;
+          }
+          body {
+            background: var(--bg);
+          }
+          .page {
+            transition:
+              background-color 260ms ease-out,
+              color 260ms ease-out;
+          }
+          .kboff {
+            display: none;
+          }
+          :root[data-keys="off"] .kb,
+          :root[data-keys="off"] .kbon {
+            display: none !important;
+          }
+          :root[data-keys="off"] .kboff {
+            display: inline-flex;
+          }
+          :root[data-keys="off"] .setrow {
+            margin-bottom: 0 !important;
+          }
+          button,
+          textarea {
+            font: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+          a {
+            color: var(--ink);
+            text-decoration: none;
+          }
+          a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 6px;
+          }
+          button:focus-visible,
+          a:focus-visible,
+          textarea:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .case button:focus-visible {
+            outline-color: #ffc02e;
+          }
+          .opt,
+          .key {
+            transition:
+              transform 80ms ease-out,
+              box-shadow 80ms ease-out,
+              background-color 160ms ease-out;
+          }
+          .opt:active {
+            transform: translateY(3px);
+          }
+          .rise {
+            animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+          }
+          @keyframes rise {
+            from {
+              opacity: 0;
+              transform: translateY(14px);
+            }
+          }
+          @keyframes wave {
+            35% {
+              transform: translateY(4px);
+            }
+          }
+          @keyframes blink {
+            50% {
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .text {
+              font-size: 26px !important;
+            }
+            .case {
+              border-radius: 14px !important;
+              padding: 8px !important;
+            }
+            .key {
+              height: 34px !important;
+            }
+            .row {
+              gap: 3px !important;
+            }
+            .leg {
+              font-size: 10px !important;
+            }
+          }
+          .cap {
+            transition: transform 80ms ease-out;
+          }
+          a.cap:hover,
+          a.plain:hover {
+            text-decoration: none;
+          }
+          .cap:active {
+            transform: translateY(3px);
+          }
+          .cap:disabled {
+            opacity: 0.55;
+            cursor: default;
+          }
+          input:focus-visible,
+          select:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .t {
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: clip;
+          }
+          .t th,
+          .t td {
+            text-align: left;
+            padding: 13px 16px 13px 0;
+            border-bottom: 1px solid var(--line);
+            font-weight: 400;
+          }
+          .t thead th {
+            color: var(--mute);
+          }
+          .t tbody tr:last-child td,
+          .t tbody tr:last-child th {
+            border-bottom: 0;
+          }
+          @keyframes hopA {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes hopB {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes skidA {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          @keyframes skidB {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          .dot {
+            animation: pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+          }
+          @keyframes pop {
+            from {
+              transform: scale(0.6);
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .navr {
+              gap: 0 13px !important;
+            }
+            .lk {
+              order: 3;
+              flex: 1 1 100% !important;
+            }
+            .ln {
+              margin-left: auto;
+            }
+            .h1 {
+              font-size: 44px !important;
+            }
+            .wide {
+              overflow-x: auto;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            * {
+              animation: none !important;
+              transition: none !important;
+            }
+          }
+        </style>
+      </helmet>
+      <div
+        class="page"
+        style="
+          min-height: 100vh;
+          box-sizing: border-box;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: Rubik, &quot;Trebuchet MS&quot;, sans-serif;
+          font-size: 17px;
+          line-height: 1.45;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 20px 24px 28px;
+          gap: 20px;
+          position: relative;
+        "
+      >
+        <dc-import
+          name="Nav"
+          active="race"
+          user="{{ true }}"
+          menu="{{ false }}"
+          hint-size="100%,44px"
+          style="width: 100%; max-width: 1080px"
+        ></dc-import>
+        <main
+          style="
+            position: relative;
+            width: 100%;
+            max-width: 1080px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            padding-top: 20px;
+            justify-content: space-between;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              align-items: flex-end;
+              justify-content: space-between;
+              gap: 24px 48px;
+            "
+          >
+            <div>
+              <h1 style="margin: 0 0 14px; font-size: 26px; font-weight: 600">Your room code</h1>
+              <div role="img" aria-label="K 7 R M 2" style="display: flex; gap: 10px">
+                <sc-for list="{{code}}" as="k" hint-placeholder-count="5"
+                  ><span
+                    style="
+                      width: clamp(48px, 9vw, 92px);
+                      height: 96px;
+                      box-sizing: border-box;
+                      padding-bottom: 10px;
+                      border-radius: 14px;
+                      display: grid;
+                      place-items: center;
+                      font-size: 44px;
+                      font-weight: 600;
+                      color: #1e2a31;
+                      background: #ffc02e;
+                      box-shadow:
+                        inset 0 -11px 0 rgba(30, 42, 48, 0.16),
+                        0 3px 0 var(--lip);
+                    "
+                    >{{k.l}}</span
+                  ></sc-for
+                >
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+              <span role="status" style="color: var(--mute)">{{said}}</span
+              ><button
+                type="button"
+                class="cap"
+                onClick="{{copy}}"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  box-sizing: border-box;
+                  min-height: 48px;
+                  padding: 0 20px 5px;
+                  border: 0;
+                  border-radius: 10px;
+                  font-size: 16px;
+                  background: var(--cap);
+                  color: var(--ink);
+                  font-weight: 500;
+                  box-shadow:
+                    inset 0 -5px 0 var(--edge),
+                    0 2px 0 var(--lip);
+                "
+              >
+                Copy invite link
+              </button>
+            </div>
+          </div>
+          <div>
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 4px 24px;
+                margin-bottom: 16px;
+              "
+            >
+              <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">
+                Players
+              </h2>
+              <span aria-live="polite" style="color: var(--mute)">{{status}}</span>
+            </div>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+                gap: 16px;
+                box-sizing: border-box;
+                padding: 18px;
+                border-radius: 22px;
+                background: var(--panel);
+              "
+            >
+              <sc-for list="{{players}}" as="p" hint-placeholder-count="4"
+                ><div style="{{p.css}}">
+                  <span style="font-size: 54px; line-height: 1; font-weight: 600"
+                    >{{p.initial}}</span
+                  ><span
+                    ><span style="display: block; font-size: 19px; font-weight: 600"
+                      >{{p.name}}</span
+                    ><span style="display: block">{{p.state}}</span></span
+                  >
+                </div></sc-for
+              >
+            </div>
+          </div>
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 18px 32px;
+            "
+          >
+            <div>
+              <div style="margin-bottom: 8px; font-weight: 500">Race text</div>
+              <div
+                role="group"
+                aria-label="Race text"
+                style="display: flex; flex-wrap: wrap; gap: 7px"
+              >
+                <sc-for list="{{texts}}" as="o" hint-placeholder-count="4"
+                  ><button
+                    type="button"
+                    class="opt"
+                    aria-pressed="{{o.on}}"
+                    onClick="{{o.go}}"
+                    style="{{o.css}}"
+                  >
+                    {{o.label}}
+                  </button></sc-for
+                >
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <a
+                href="Multiplayer.dc.html"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  min-height: 44px;
+                  margin-right: 10px;
+                  text-decoration: underline;
+                  text-underline-offset: 5px;
+                "
+                >Leave room</a
+              ><button
+                type="button"
+                class="cap"
+                aria-pressed="{{ready}}"
+                onClick="{{toggle}}"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  box-sizing: border-box;
+                  min-height: 58px;
+                  padding: 0 28px 5px;
+                  border: 0;
+                  border-radius: 10px;
+                  font-size: 18px;
+                  background: var(--cap);
+                  color: var(--ink);
+                  font-weight: 500;
+                  box-shadow:
+                    inset 0 -5px 0 var(--edge),
+                    0 2px 0 var(--lip);
+                "
+              >
+                {{readyLabel}}</button
+              ><sc-if value="{{can}}" hint-placeholder-val="{{ false }}"
+                ><a
+                  class="cap dot"
+                  href="Race.dc.html"
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-sizing: border-box;
+                    min-height: 58px;
+                    padding: 0 28px 5px;
+                    border: 0;
+                    border-radius: 10px;
+                    font-size: 18px;
+                    background: #ffc02e;
+                    color: var(--on);
+                    font-weight: 600;
+                    box-shadow:
+                      inset 0 -5px 0 rgba(30, 42, 48, 0.16),
+                      0 2px 0 var(--lip);
+                  "
+                  >Start race</a
+                ></sc-if
+              ><sc-if value="{{cannot}}" hint-placeholder-val="{{ true }}"
+                ><button
+                  type="button"
+                  class="cap"
+                  disabled="{{ true }}"
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-sizing: border-box;
+                    min-height: 58px;
+                    padding: 0 28px 5px;
+                    border: 0;
+                    border-radius: 10px;
+                    font-size: 18px;
+                    background: #ffc02e;
+                    color: var(--on);
+                    font-weight: 600;
+                    box-shadow:
+                      inset 0 -5px 0 rgba(30, 42, 48, 0.16),
+                      0 2px 0 var(--lip);
+                  "
+                >
+                  Start race
+                </button></sc-if
+              >
+            </div>
+          </div>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview": {"width": 1280, "height": 860}}'
+    >
+      const face = (on, light) => 'flex: 0 1 auto; min-height: 44px; padding: 0 14px 4px; border: 0; border-radius: 8px; font-size: 15px; font-weight: 500; ' + (on ? 'background: #FFC02E; color: var(--on); transform: translateY(3px)' : light ? 'background: var(--cap); color: var(--ink); box-shadow: inset 0 -5px 0 var(--edge)' : 'background: #526772; color: #FFFFFF; box-shadow: inset 0 -5px 0 rgba(0,0,0,.2)');
+      const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      class Component extends DCLogic {
+        constructor(props) { super(props); this.state = { ready: false, joined: false, set: false, text: '25 words', said: '' }; }
+        componentDidMount() {
+          // Priya joins, then gets ready, so you can see both changes.
+          this.t = [setTimeout(() => this.setState({ joined: true }), 3000), setTimeout(() => this.setState({ set: true }), 5200)];
+        }
+        componentWillUnmount() { (this.t || []).forEach(clearTimeout); clearTimeout(this.c); }
+        renderVals() {
+          const s = this.state;
+          const seat = (name, here, ready, you) => ({
+            name: here ? name : 'Open seat', initial: here ? name[0] : '+', state: !here ? 'Waiting for a friend' : ready ? 'Ready' : 'Not ready yet',
+            css: `min-height: 178px; box-sizing: border-box; padding: 18px 18px ${ready ? 16 : 26}px; border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between; ${!here ? 'background: transparent; color: #C6D1D5; box-shadow: inset 0 0 0 2px #6C808A' : ready ? 'background: #FFC02E; color: var(--on); box-shadow: inset 0 -2px 0 rgba(30,42,48,.16); transform: translateY(7px)' : 'background: var(--cap); color: var(--ink); box-shadow: inset 0 -12px 0 var(--edge)'}; transition: transform 140ms ease-out, background-color 200ms ease-out, box-shadow 140ms ease-out`
+          });
+          const players = [seat('Alex (you)', true, s.ready), seat('Mika', true, true), seat('Jonas', true, true), seat('Priya', s.joined, s.set)];
+          const all = s.ready && (!s.joined || s.set);
+          return {
+            code: [...'K7RM2'].map((l) => ({ l })), players, ready: s.ready, can: all, cannot: !all, said: s.said,
+            status: all ? 'Everyone is ready' : `${2 + (s.ready ? 1 : 0) + (s.set ? 1 : 0)} of ${s.joined ? 4 : 3} ready`,
+            readyLabel: s.ready ? 'Not ready' : "I'm ready", toggle: () => this.setState({ ready: !s.ready }),
+            copy: () => {
+              try { navigator.clipboard.writeText('K7RM2').catch(() => {}); } catch (e) { /* no clipboard here */ }
+              this.setState({ said: 'Copied' }); clearTimeout(this.c); this.c = setTimeout(() => this.setState({ said: '' }), 1800);
+            },
+            texts: ['25 words', '50 words', 'short quote', 'medium quote', 'long quote'].map((label) => ({ label, on: s.text === label, go: () => this.setState({ text: label }), css: face(s.text === label, true) }))
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

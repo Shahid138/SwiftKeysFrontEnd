@@ -1,6 +1,13 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { MousePointerClick } from "lucide-react";
+import clsx from "clsx";
 import type { Status } from "../engine";
+import { TYPING_INPUT_ID } from "../types";
+
+const LINE_HEIGHT = 54; // --sk-leading-typing
+
+const PENDING = "text-sk-ink-pending";
+const RIGHT = "font-medium text-sk-ink";
+const WRONG = "text-sk-ink-error underline decoration-3 underline-offset-[7px]";
 
 interface WordProps {
   target: string;
@@ -9,31 +16,27 @@ interface WordProps {
 }
 
 const Word = memo(function Word({ target, typed, past }: WordProps) {
-  const wrong = past && typed !== target;
-  const extras = typed && typed.length > target.length ? typed.slice(target.length) : "";
+  const length = Math.max(target.length, typed?.length ?? 0);
+  const letters = Array.from({ length }, (_, i) => {
+    const typedHere = typed !== undefined && i < typed.length;
+    const look = typedHere
+      ? typed[i] === target[i]
+        ? RIGHT
+        : WRONG
+      : past // skipped letters
+        ? WRONG
+        : PENDING;
+    return (
+      <span key={i} className={look}>
+        {target[i] ?? typed?.[i]}
+      </span>
+    );
+  });
 
   return (
-    <span
-      className={`word mr-[0.55em] inline-block whitespace-nowrap ${
-        wrong ? "underline decoration-red-500/70 decoration-2 underline-offset-[6px]" : ""
-      }`}
-    >
-      {target.split("").map((ch, j) => {
-        let cls = "text-neutral-600";
-        if (typed !== undefined && j < typed.length) {
-          cls = typed[j] === ch ? "text-neutral-100" : "text-red-500";
-        }
-        return (
-          <span key={j} className={`transition-colors duration-75 ${cls}`}>
-            {ch}
-          </span>
-        );
-      })}
-      {extras.split("").map((ch, j) => (
-        <span key={`x${j}`} className="text-red-800">
-          {ch}
-        </span>
-      ))}
+    <span className="inline-block whitespace-pre">
+      {letters}
+      <span className={past && typed !== target ? WRONG : undefined}> </span>
     </span>
   );
 });
@@ -43,108 +46,68 @@ interface Props {
   typed: string[];
   input: string;
   status: Status;
-  focused: boolean;
   smoothCaret: boolean;
-  onFocusRequest: () => void;
 }
 
-const LINES = 3;
-
-export default function WordsDisplay({
-  words,
-  typed,
-  input,
-  status,
-  focused,
-  smoothCaret,
-  onFocusRequest,
-}: Props) {
-  const viewportRef = useRef<HTMLDivElement>(null);
+/** Three lines of text with a caret. The current line stays second. */
+export default function WordsDisplay({ words, typed, input, status, smoothCaret }: Props) {
   const innerRef = useRef<HTMLDivElement>(null);
-  const caretRef = useRef<HTMLDivElement>(null);
+  const caretRef = useRef<HTMLSpanElement>(null);
   const activeIndex = typed.length;
 
   const layout = useCallback(() => {
     const inner = innerRef.current;
     const caret = caretRef.current;
-    const viewport = viewportRef.current;
-    if (!inner || !caret || !viewport) return;
+    const word = inner?.children[Math.min(activeIndex, words.length - 1)];
+    if (!inner || !caret || !word) return;
 
-    const wordEl = inner.children[Math.min(activeIndex, words.length - 1)] as
-      HTMLElement | undefined;
-    if (!wordEl) return;
-    const lineHeight = wordEl.offsetHeight;
-    viewport.style.height = `${lineHeight * LINES}px`;
+    // The span after the last letter is the space, so there is always one to sit on.
+    const at = activeIndex >= words.length ? word.children.length - 1 : input.length;
+    const letter = word.children[Math.min(at, word.children.length - 1)] as HTMLElement;
+    const line = Math.floor((letter.offsetTop + 2) / LINE_HEIGHT);
 
-    // Keep the active line as the second visible line.
-    const offset = Math.max(0, wordEl.offsetTop - lineHeight);
-    inner.style.transform = `translateY(${-offset}px)`;
-
-    const letters = wordEl.children;
-    const idx = activeIndex >= words.length ? letters.length : input.length;
-    let left: number;
-    if (idx < letters.length) {
-      left = (letters[idx] as HTMLElement).offsetLeft;
-    } else {
-      const last = letters[letters.length - 1] as HTMLElement;
-      left = last.offsetLeft + last.offsetWidth;
-    }
-    caret.style.transform = `translate(${left - 1}px, ${wordEl.offsetTop + lineHeight * 0.18}px)`;
-    caret.style.height = `${lineHeight * 0.64}px`;
+    inner.style.transform = `translateY(${-Math.max(0, line - 1) * LINE_HEIGHT}px)`;
+    caret.style.transform = `translate(${letter.offsetLeft - 1}px, ${line * LINE_HEIGHT}px)`;
   }, [activeIndex, input, words.length]);
 
   useLayoutEffect(layout, [layout, words]);
 
   useEffect(() => {
-    const el = viewportRef.current;
+    const el = innerRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => layout());
-    ro.observe(el);
-    return () => ro.disconnect();
+    const observer = new ResizeObserver(layout);
+    observer.observe(el);
+    void document.fonts.ready.then(layout);
+    return () => observer.disconnect();
   }, [layout]);
 
-  const blurred = !focused && status !== "finished";
-
   return (
-    <div className="relative" onClick={onFocusRequest}>
+    <label
+      htmlFor={TYPING_INPUT_ID}
+      className="relative block h-[162px] cursor-text overflow-hidden text-sk-typing select-none max-sk:text-[26px]"
+    >
       <div
-        ref={viewportRef}
-        className={`relative cursor-text select-none overflow-hidden transition-[filter,opacity] duration-200 ${
-          blurred ? "opacity-40 blur-[5px]" : ""
-        }`}
-        style={{ height: "7.8rem" }}
+        ref={innerRef}
+        className="relative transition-transform duration-(--sk-duration-line) ease-sk-settle"
       >
-        <div
-          ref={innerRef}
-          className="relative flex flex-wrap font-atkinson text-[1.6rem] leading-[2.6rem] tracking-wide transition-transform duration-150 ease-out"
-        >
-          {words.map((w, i) => (
-            <Word
-              key={i}
-              target={w}
-              typed={i < activeIndex ? typed[i] : i === activeIndex ? input : undefined}
-              past={i < activeIndex}
-            />
-          ))}
-          <div
-            ref={caretRef}
-            aria-hidden
-            className={`pointer-events-none absolute left-0 top-0 w-[3px] rounded-full bg-[rgb(59,207,161)] ${
-              status === "idle" ? "animate-caret-blink" : ""
-            } ${status === "finished" || !focused ? "opacity-0" : ""}`}
-            style={{
-              transition: smoothCaret ? "transform 100ms ease-out" : "none",
-            }}
+        {words.map((word, i) => (
+          <Word
+            key={i}
+            target={word}
+            typed={i < activeIndex ? typed[i] : i === activeIndex ? input : undefined}
+            past={i < activeIndex}
           />
-        </div>
+        ))}
+        <span
+          ref={caretRef}
+          aria-hidden="true"
+          className={clsx(
+            "absolute top-2 left-0 h-[38px] w-1 rounded-xs bg-sk-ink",
+            smoothCaret && "transition-transform duration-(--sk-duration-caret) ease-sk-out",
+            status === "idle" && "animate-sk-blink"
+          )}
+        />
       </div>
-
-      {blurred && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-neutral-300">
-          <MousePointerClick size={18} />
-          <span>Click here or press any key to focus</span>
-        </div>
-      )}
-    </div>
+    </label>
   );
 }

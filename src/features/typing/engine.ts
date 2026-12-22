@@ -14,12 +14,14 @@ export interface EngineState {
   endedAt: number | null;
   now: number;
   timeLimit: number | null; // seconds, only in time mode
+  strict: boolean; // races: a word can only be committed once it is right
   keyLog: KeyEvent[];
   commitLog: CommitEvent[];
 }
 
 export type EngineAction =
-  | { type: "reset"; words: string[]; source?: string; timeLimit: number | null }
+  | { type: "reset"; words: string[]; source?: string; timeLimit: number | null; strict?: boolean }
+  | { type: "start"; now: number }
   | { type: "append"; words: string[] }
   | { type: "input"; value: string; now: number }
   | { type: "backspaceWord"; clear: boolean }
@@ -28,7 +30,8 @@ export type EngineAction =
 export const initialEngine = (
   words: string[] = [],
   source?: string,
-  timeLimit: number | null = null
+  timeLimit: number | null = null,
+  strict = false
 ): EngineState => ({
   words,
   source,
@@ -39,6 +42,7 @@ export const initialEngine = (
   endedAt: null,
   now: 0,
   timeLimit,
+  strict,
   keyLog: [],
   commitLog: [],
 });
@@ -53,7 +57,11 @@ const finish = (s: EngineState, at: number): EngineState => ({
 export function engineReducer(state: EngineState, action: EngineAction): EngineState {
   switch (action.type) {
     case "reset":
-      return initialEngine(action.words, action.source, action.timeLimit);
+      return initialEngine(action.words, action.source, action.timeLimit, action.strict);
+
+    case "start": // races start the clock for everyone at once
+      if (state.status !== "idle") return state;
+      return { ...state, status: "running", startedAt: action.now, now: action.now };
 
     case "append":
       return { ...state, words: [...state.words, ...action.words] };
@@ -110,7 +118,8 @@ export function engineReducer(state: EngineState, action: EngineAction): EngineS
         if (ch === " ") {
           if (input === "") continue; // ignore leading spaces
           const correct = input === target;
-          keyLog.push({ t, ok: correct, expected: correct ? undefined : " " });
+          keyLog.push({ t, ok: correct, expected: " " });
+          if (s.strict && !correct) continue;
           commitLog.push({ t, chars: correct ? target.length + 1 : 0 });
           typed = [...typed, input];
           input = "";
@@ -123,7 +132,7 @@ export function engineReducer(state: EngineState, action: EngineAction): EngineS
         if (input.length >= target.length + MAX_EXTRA_CHARS) continue;
         const expected = target[input.length];
         const ok = ch === expected;
-        keyLog.push({ t, ok, expected: ok ? undefined : expected });
+        keyLog.push({ t, ok, expected });
         input += ch;
 
         // The last word finishes the test as soon as it is typed correctly.

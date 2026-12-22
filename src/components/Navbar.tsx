@@ -1,151 +1,157 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
-import { AnimatePresence, motion } from "motion/react";
-import { Keyboard, LogIn, LogOut, Swords, Zap } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { signOut } from "@/lib/auth";
+import { Link, NavLink } from "react-router-dom";
+import clsx from "clsx";
+import { Moon, Sun, Zap } from "lucide-react";
+import LogOutDialog from "@/components/LogOutDialog";
+import { iconButtonClass } from "@/components/sk/styles";
+import { appearanceStore, resolveTheme, updateAppearance } from "@/features/appearance";
+import { useLocalStore } from "@/lib/useLocalStore";
 import { useAppSelector } from "@/store/hooks";
-import { selectUserEmail } from "@/store/slice/userSlice";
-
-const ACCENT = "text-[rgb(59,207,161)]";
-const hoverSpring = { type: "spring", stiffness: 400, damping: 10 } as const;
+import { selectUser, selectUserLoading, type User } from "@/store/slice/userSlice";
 
 const NAV_ITEMS = [
-  { path: "/type", label: "Type", icon: <Keyboard size={18} /> },
-  { path: "/multiplayer", label: "Multiplayer", icon: <Swords size={20} /> },
+  { path: "/type", label: "Type" },
+  { path: "/multiplayer", label: "Multiplayer" },
+  { path: "/stats", label: "Statistics" },
 ];
 
-function NavItem({ path, label, icon }: (typeof NAV_ITEMS)[number]) {
+/** The current page looks like a selected option: an accent key, held in. */
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  clsx(
+    "flex min-h-sk-size-option items-center rounded-sk-key px-3.5 font-medium max-sk:px-2",
+    isActive ? "bg-sk-accent text-sk-on-accent" : "underline-offset-6 hover:underline"
+  );
+
+const menuItemClass =
+  "flex min-h-sk-size-option w-full items-center rounded-sk-key px-3.5 text-left underline-offset-6 hover:underline";
+
+function ThemeButton() {
+  const { theme } = useLocalStore(appearanceStore);
+  const dark = resolveTheme(theme) === "dark";
   return (
-    <li>
-      <NavLink to={path} className="relative flex items-center">
-        {({ isActive }) => (
-          <motion.span
-            className="flex items-center gap-1"
-            whileHover={{ scale: 1.1 }}
-            transition={hoverSpring}
-          >
-            {icon}
-            {label}
-            {isActive && (
-              <motion.span
-                layoutId="navbar-indicator"
-                className="absolute -bottom-1 left-0 right-0 h-0.5 bg-[rgb(59,207,161)]"
-                transition={{ duration: 0.2 }}
-              />
-            )}
-          </motion.span>
-        )}
-      </NavLink>
-    </li>
+    <button
+      type="button"
+      className={iconButtonClass}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => updateAppearance({ theme: dark ? "light" : "dark" })}
+    >
+      {dark ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
+    </button>
   );
 }
 
-/** Avatar button with a small account menu. Closes on outside click or Escape. */
-function UserMenu({ email }: { email: string }) {
+/** Account button with a small menu. Closes on outside click, Escape or a choice. */
+function UserMenu({ user, onLogOut }: { user: User; onLogOut: () => void }) {
   const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLLIElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKeyDown = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // Capture, so Escape closes the menu before a page shortcut sees it.
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
     document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown, true);
     };
   }, [open]);
 
-  const handleLogout = async () => {
-    setOpen(false);
-    await signOut(); // the auth listener clears the store
-  };
+  const close = () => setOpen(false);
 
   return (
-    <li ref={menuRef} className="relative flex items-center">
-      <motion.button
+    <div ref={wrapRef} className="relative">
+      <button
+        ref={buttonRef}
         type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
+        className={iconButtonClass}
         aria-label="Account menu"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        whileHover={{ scale: 1.1 }}
-        transition={hoverSpring}
       >
-        <Avatar className="size-6.25">
-          <AvatarFallback className="flex size-6.25 items-center justify-center rounded-full bg-gray-600 text-sm">
-            {email.charAt(0).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-      </motion.button>
+        {user.name.charAt(0).toUpperCase()}
+      </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="menu"
-            className="absolute right-0 top-full z-10 mt-2 w-56 rounded bg-[#3ACFA0] px-4 py-3 text-white shadow-sm"
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
+      {open && (
+        <div className="absolute top-14 right-0 z-30 w-[268px] animate-sk-rise rounded-sk-tile bg-sk-cap p-2 shadow-sk-popover">
+          <div className="px-3.5 pt-2.5 pb-3">
+            <div className="truncate text-sk-body font-semibold">{user.name}</div>
+            <div className="truncate text-sk-caption text-sk-ink-muted" title={user.email}>
+              {user.email}
+            </div>
+          </div>
+          <Link to="/stats" onClick={close} className={menuItemClass}>
+            Statistics
+          </Link>
+          <Link to="/account" onClick={close} className={menuItemClass}>
+            Account and settings
+          </Link>
+          <button
+            type="button"
+            className={`${menuItemClass} font-medium text-sk-ink-error`}
+            onClick={() => {
+              close();
+              onLogOut();
+            }}
           >
-            <p className="mb-2 truncate text-sm text-white/80" title={email}>
-              {email}
-            </p>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={handleLogout}
-              className="flex items-center gap-2 hover:text-black"
-            >
-              <LogOut size={16} /> Logout
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </li>
+            Log out
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
 const Navbar = () => {
-  const userEmail = useAppSelector(selectUserEmail);
+  const user = useAppSelector(selectUser);
+  const loading = useAppSelector(selectUserLoading);
+  const [confirming, setConfirming] = useState(false);
 
   return (
-    <motion.header
-      className="flex items-center justify-center px-4 sm:px-6 lg:px-8"
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-    >
-      <nav className="mt-2 flex w-full max-w-6xl justify-between text-lg text-white">
-        <NavLink to="/" className="flex text-xl" aria-label="SwiftKeys home">
-          <motion.span
-            className="flex items-center"
-            whileHover={{ scale: 1.05 }}
-            transition={hoverSpring}
-          >
-            <Zap size={20} className={`${ACCENT} mr-1 mt-1`} />
-            Swift<span className={ACCENT}>Keys</span>
-          </motion.span>
-        </NavLink>
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sk-ui">
+      <Link
+        to="/"
+        aria-label="SwiftKeys home"
+        className="flex min-h-sk-size-option items-center gap-sk-sm text-sk-brand font-semibold"
+      >
+        <span className="grid size-[38px] place-items-center rounded-sk-badge bg-sk-accent text-sk-on-accent shadow-sk-cap-accent">
+          <Zap size={18} fill="currentColor" strokeWidth={0} aria-hidden />
+        </span>
+        SwiftKeys
+      </Link>
 
-        <ul className="flex items-center gap-10">
-          {NAV_ITEMS.map((item) => (
-            <NavItem key={item.path} {...item} />
-          ))}
-
-          {userEmail ? (
-            <UserMenu email={userEmail} />
-          ) : (
-            <NavItem path="/signin" label="Sign in" icon={<LogIn size={18} />} />
-          )}
-        </ul>
+      <nav
+        aria-label="Main"
+        className="ml-auto flex flex-wrap items-center gap-x-1 max-sk:order-last max-sk:ml-0 max-sk:w-full max-sk:justify-between max-sk:gap-x-0"
+      >
+        {NAV_ITEMS.map(({ path, label }) => (
+          <NavLink key={path} to={path} className={navLinkClass}>
+            {label}
+          </NavLink>
+        ))}
+        {!user && !loading && (
+          <NavLink to="/signin" className={navLinkClass}>
+            Sign in
+          </NavLink>
+        )}
       </nav>
-    </motion.header>
+
+      <div className="flex items-center gap-x-6 max-sk:gap-x-3">
+        <ThemeButton />
+        {user && <UserMenu user={user} onLogOut={() => setConfirming(true)} />}
+      </div>
+
+      {confirming && <LogOutDialog onClose={() => setConfirming(false)} />}
+    </header>
   );
 };
 

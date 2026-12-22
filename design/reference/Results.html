@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Test results</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&amp;display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          :root {
+            --bg: #dde4e5;
+            --ink: #1e2a30;
+            --mute: #4a5a62;
+            --cap: #fbfcfc;
+            --edge: rgba(30, 42, 48, 0.13);
+            --lip: #1e2a30;
+            --line: #b9c5c8;
+            --dlg: #f1f5f5;
+            --soft: #c6d1d4;
+            --panel: #2b3a42;
+            --todo: #5a6a72;
+            --err: #a8281c;
+            --field: #ffffff;
+            --veil: rgba(221, 228, 229, 0.86);
+            --on: #1e2a30;
+            --case: #2b3a42;
+            --key: #fbfcfc;
+            --key-ink: #1e2a30;
+            --mod: #526772;
+            --mod-ink: #ffffff;
+            --hit: #ffc02e;
+            --hit-ink: #1e2a30;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-theme="dark"] {
+            --bg: #141b1f;
+            --ink: #eef3f4;
+            --mute: #a9b8be;
+            --cap: #31404a;
+            --edge: rgba(0, 0, 0, 0.3);
+            --lip: #05080a;
+            --line: #34444c;
+            --dlg: #202b31;
+            --soft: #22303a;
+            --panel: #222f37;
+            --todo: #8e9ea5;
+            --err: #ff9186;
+            --field: #141b1f;
+            --veil: rgba(20, 27, 31, 0.86);
+          }
+          :root[data-skin="midnight"] {
+            --case: #2a2436;
+            --key: #463d57;
+            --key-ink: #ffffff;
+            --mod: #352e44;
+            --mod-ink: #cfc6dc;
+            --hit: #ffb547;
+            --hit-ink: #1c1825;
+            --kedge: rgba(0, 0, 0, 0.28);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="olive"] {
+            --case: #4c5a46;
+            --key: #f3f4ec;
+            --key-ink: #22291f;
+            --mod: #66755e;
+            --mod-ink: #ffffff;
+            --hit: #f0803c;
+            --hit-ink: #22291f;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="ocean"] {
+            --case: #0e3b52;
+            --key: #ddf0f6;
+            --key-ink: #0b2c3d;
+            --mod: #2a6a88;
+            --mod-ink: #ffffff;
+            --hit: #ff9e6b;
+            --hit-ink: #0b2c3d;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="berry"] {
+            --case: #e79db6;
+            --key: #fff6f9;
+            --key-ink: #4a1530;
+            --mod: #a83e66;
+            --mod-ink: #ffffff;
+            --hit: #63d2c6;
+            --hit-ink: #123a36;
+            --kedge: rgba(74, 21, 48, 0.14);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="terminal"] {
+            --case: #0c110e;
+            --key: #1d2620;
+            --key-ink: #8cf5a8;
+            --mod: #151c18;
+            --mod-ink: #6fbf86;
+            --hit: #8cf5a8;
+            --hit-ink: #0c110e;
+            --kedge: rgba(0, 0, 0, 0.4);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #ffffff;
+          }
+          :root[data-skin="retro"] {
+            --case: #8b8472;
+            --key: #efe9d8;
+            --key-ink: #35301f;
+            --mod: #c0b69e;
+            --mod-ink: #35301f;
+            --hit: #2f6e9e;
+            --hit-ink: #ffffff;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #35301f;
+          }
+          :root[data-skin="fingers"] {
+            --case: #33415f;
+            --key: #ffffff;
+            --key-ink: #1d2740;
+            --mod: #5b6b8e;
+            --mod-ink: #ffffff;
+            --hit: #ffffff;
+            --hit-ink: #1d2740;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: #141b2c;
+            --next-ink: #ffffff;
+            --f1: #ffb9a6;
+            --f2: #ffd98a;
+            --f3: #a8debf;
+            --f4: #a9cbf7;
+          }
+          body {
+            background: var(--bg);
+          }
+          .page {
+            transition:
+              background-color 260ms ease-out,
+              color 260ms ease-out;
+          }
+          .kboff {
+            display: none;
+          }
+          :root[data-keys="off"] .kb,
+          :root[data-keys="off"] .kbon {
+            display: none !important;
+          }
+          :root[data-keys="off"] .kboff {
+            display: inline-flex;
+          }
+          :root[data-keys="off"] .setrow {
+            margin-bottom: 0 !important;
+          }
+          button,
+          textarea {
+            font: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+          a {
+            color: var(--ink);
+            text-decoration: none;
+          }
+          a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 6px;
+          }
+          button:focus-visible,
+          a:focus-visible,
+          textarea:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .case button:focus-visible {
+            outline-color: #ffc02e;
+          }
+          .opt,
+          .key {
+            transition:
+              transform 80ms ease-out,
+              box-shadow 80ms ease-out,
+              background-color 160ms ease-out;
+          }
+          .opt:active {
+            transform: translateY(3px);
+          }
+          .rise {
+            animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+          }
+          @keyframes rise {
+            from {
+              opacity: 0;
+              transform: translateY(14px);
+            }
+          }
+          @keyframes wave {
+            35% {
+              transform: translateY(4px);
+            }
+          }
+          @keyframes blink {
+            50% {
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .text {
+              font-size: 26px !important;
+            }
+            .case {
+              border-radius: 14px !important;
+              padding: 8px !important;
+            }
+            .key {
+              height: 34px !important;
+            }
+            .row {
+              gap: 3px !important;
+            }
+            .leg {
+              font-size: 10px !important;
+            }
+          }
+          .cap {
+            transition: transform 80ms ease-out;
+          }
+          a.cap:hover,
+          a.plain:hover {
+            text-decoration: none;
+          }
+          .cap:active {
+            transform: translateY(3px);
+          }
+          .cap:disabled {
+            opacity: 0.55;
+            cursor: default;
+          }
+          input:focus-visible,
+          select:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .t {
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: clip;
+          }
+          .t th,
+          .t td {
+            text-align: left;
+            padding: 13px 16px 13px 0;
+            border-bottom: 1px solid var(--line);
+            font-weight: 400;
+          }
+          .t thead th {
+            color: var(--mute);
+          }
+          .t tbody tr:last-child td,
+          .t tbody tr:last-child th {
+            border-bottom: 0;
+          }
+          @keyframes hopA {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes hopB {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes skidA {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          @keyframes skidB {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          .dot {
+            animation: pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+          }
+          @keyframes pop {
+            from {
+              transform: scale(0.6);
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .navr {
+              gap: 0 13px !important;
+            }
+            .lk {
+              order: 3;
+              flex: 1 1 100% !important;
+            }
+            .ln {
+              margin-left: auto;
+            }
+            .h1 {
+              font-size: 44px !important;
+            }
+            .wide {
+              overflow-x: auto;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            * {
+              animation: none !important;
+              transition: none !important;
+            }
+          }
+        </style>
+      </helmet>
+      <dc-import name="Main" view="result" hint-size="100%,800px"></dc-import>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview": {"width": 1280, "height": 800}}'
+    >
+      class Component extends DCLogic {
+        renderVals() { return {}; }
+      }
+    </script>
+  </body>
+</html>

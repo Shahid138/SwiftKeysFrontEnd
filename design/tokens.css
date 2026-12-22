@@ -1,0 +1,484 @@
+/*
+ * SwiftKeys design tokens.
+ * Values live in --sk-* variables. The @theme block at the end turns them into
+ * Tailwind v4 utilities, e.g. bg-sk-cap, text-sk-ink-muted, shadow-sk-cap,
+ * rounded-sk-cap, text-sk-title, animate-sk-rise.
+ *
+ * Load once in src/index.css, right after @import "tailwindcss":
+ *   @import "../design/tokens.css";
+ *   @source not "../design";
+ *
+ * <html data-theme="light | dark" data-skin="classic | midnight | ..." data-keys="on | off">
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Theme colors. These change in dark mode. */
+  --sk-page: #dde4e5; /* Page background */
+  --sk-ink: #1e2a30; /* Main text, icons, focus ring, caret, chart line */
+  --sk-ink-muted: #4a5a62; /* Secondary text, labels, hints */
+  --sk-ink-pending: #5a6a72; /* Text not typed yet */
+  --sk-ink-error: #a8281c; /* Mistyped text, error messages, log out in the menu */
+  --sk-cap: #fbfcfc; /* Face of buttons, inputs, cards and unselected options */
+  --sk-cap-edge: rgba(30, 42, 48, 0.13); /* Darker front edge at the bottom of a cap */
+  --sk-lip: #1e2a30; /* Hard 2-3px line under a raised cap */
+  --sk-line: #b9c5c8; /* Borders, dividers, table rules, chart grid */
+  --sk-dialog: #f1f5f5; /* Dialogs and pop-up panels */
+  --sk-inset: #c6d1d4; /* Quiet panel, such as Join with a code */
+  --sk-panel: #2b3a42; /* Dark panel behind races, rooms and Create a room */
+  --sk-field: #ffffff; /* Text area inside a dialog */
+  --sk-veil: rgba(221, 228, 229, 0.86); /* Wash over the text during the race countdown */
+
+  /* Fixed colors. The same in light and dark. */
+  --sk-accent: #ffc02e; /* Primary buttons, selected options, your car */
+  --sk-on-accent: #1e2a30; /* Text on accent and on player colors */
+  --sk-accent-edge: rgba(30, 42, 48, 0.16); /* Front edge of an accent cap */
+  --sk-danger: #c9311f; /* Destructive buttons */
+  --sk-danger-edge: rgba(0, 0, 0, 0.2); /* Front edge of a danger or panel-control cap */
+  --sk-on-danger: #ffffff; /* Text on danger */
+  --sk-panel-ink: #ffffff; /* Text on panel */
+  --sk-panel-muted: #c6d1d5; /* Secondary text on panel */
+  --sk-panel-control: #526772; /* Unselected options on panel, progress track */
+  --sk-panel-outline: #6c808a; /* Empty seat outline */
+  --sk-scrim: rgba(30, 42, 48, 0.6); /* Behind dialogs */
+  --sk-road: #131c21; /* Race lane */
+  --sk-road-dash: #8a989e; /* Lane dashes */
+  --sk-flag: #fbfcfd; /* Light squares of the finish line */
+  --sk-player-1: #ffc02e; /* You, always */
+  --sk-player-2: #8cc4e4; /* Second player */
+  --sk-player-3: #a3d3a2; /* Third player */
+  --sk-player-4: #cdb2e8; /* Fourth player */
+  --sk-key-bad: #d3372b; /* A key hit by mistake or missed */
+  --sk-on-key-bad: #ffffff; /* Text on key-bad */
+  --sk-heat: #c22f20; /* Strongest step of the missed-keys map */
+
+  /* Missed-keys map: 0%, up to 2%, 4%, 6%, 8% or more. Follows the skin. */
+  --sk-heat-0: var(--sk-key);
+  --sk-heat-1: color-mix(in oklab, var(--sk-heat) 20%, var(--sk-key));
+  --sk-heat-2: color-mix(in oklab, var(--sk-heat) 42%, var(--sk-key));
+  --sk-heat-3: color-mix(in oklab, var(--sk-heat) 66%, var(--sk-key));
+  --sk-heat-4: var(--sk-heat);
+
+  /* Keyboard skin: Classic. */
+  --sk-case: #2b3a42; /* Keyboard body */
+  --sk-key: #fbfcfc; /* Letter keys */
+  --sk-key-ink: #1e2a30; /* Text on letter keys */
+  --sk-key-mod: #526772; /* Modifier keys and unselected settings on the keyboard */
+  --sk-key-mod-ink: #ffffff; /* Text on modifier keys */
+  --sk-key-hit: #ffc02e; /* Pressed key and selected settings on the keyboard */
+  --sk-key-hit-ink: #1e2a30; /* Text on a pressed key */
+  --sk-key-next: color-mix(
+    in oklab,
+    var(--sk-key-hit) 48%,
+    var(--sk-key)
+  ); /* The key to press next */
+  --sk-key-next-ink: var(--sk-key-ink); /* Text on the next key */
+  --sk-key-edge: rgba(30, 42, 48, 0.16); /* Front edge of a key */
+
+  /* Keys by finger. Plain in every skin but Finger guide. */
+  --sk-finger-1: var(--sk-key); /* Little finger */
+  --sk-finger-2: var(--sk-key); /* Ring finger */
+  --sk-finger-3: var(--sk-key); /* Middle finger */
+  --sk-finger-4: var(--sk-key); /* Index finger */
+
+  /* Type. */
+  --sk-font: "Rubik", "Trebuchet MS", sans-serif;
+  --sk-weight-regular: 400;
+  --sk-weight-medium: 500;
+  --sk-weight-bold: 600;
+  --sk-text-caption: 15px; /* Chart labels, small labels */
+  --sk-leading-caption: 1.4;
+  --sk-text-ui: 16px; /* Buttons, form help, menus */
+  --sk-leading-ui: 1.45;
+  --sk-text-body: 17px; /* Default text */
+  --sk-leading-body: 1.45;
+  --sk-text-lead: 18px; /* Text under a page title */
+  --sk-leading-lead: 1.45;
+  --sk-text-field: 19px; /* Inputs, hero text, large buttons use 18px */
+  --sk-leading-field: 1.2;
+  --sk-text-brand: 20px; /* SwiftKeys name, dialog titles */
+  --sk-leading-brand: 1.2;
+  --sk-text-heading: 26px; /* Section headings (h2) */
+  --sk-leading-heading: 1.2;
+  --sk-text-stat: 30px; /* Numbers in a stats row */
+  --sk-leading-stat: 1.2;
+  --sk-text-typing: 34px; /* Text being typed, 26px under 760px wide */
+  --sk-leading-typing: 54px;
+  --sk-text-count: 40px; /* Timer, profile name */
+  --sk-leading-count: 1.1;
+  --sk-tracking-count: -0.02em;
+  --sk-text-title: 52px; /* Page title (h1), 44px under 760px wide */
+  --sk-leading-title: 1.08;
+  --sk-tracking-title: -0.02em;
+  --sk-text-hero: 76px; /* Home headline, 44px under 760px wide */
+  --sk-leading-hero: 1;
+  --sk-tracking-hero: -0.03em;
+  --sk-text-score: 112px; /* Result wpm */
+  --sk-leading-score: 0.9;
+  --sk-tracking-score: -0.03em;
+
+  /* Corners. */
+  --sk-radius-bar: 4px; /* Progress bars, small swatches */
+  --sk-radius-key: 8px; /* Keyboard keys, options, menu items, road */
+  --sk-radius-badge: 9px; /* Logo badge */
+  --sk-radius-cap: 10px; /* Buttons */
+  --sk-radius-field: 12px; /* Text inputs */
+  --sk-radius-tile: 14px; /* Room code tiles, seats, account menu */
+  --sk-radius-card: 16px; /* Practice cards, podium */
+  --sk-radius-dialog: 18px; /* Dialogs, avatar */
+  --sk-radius-case: 22px; /* Keyboard, race panel, room panels */
+
+  /* Spacing. */
+  --sk-space-key-gap: 7px; /* Between keys and between options */
+  --sk-space-sm: 12px; /* Between buttons */
+  --sk-space-md: 20px; /* Inside groups, page padding top */
+  --sk-space-lg: 28px; /* Between blocks */
+  --sk-space-xl: 48px; /* Between sections in Statistics */
+  --sk-space-2xl: 72px; /* Between sections on Home */
+  --sk-space-gutter: 24px; /* Page side padding */
+  --sk-space-case: 16px; /* Padding inside the keyboard */
+
+  /* Sizes. */
+  --sk-size-page: 1080px; /* Content width */
+  --sk-size-option: 44px; /* Options and icon buttons (smallest touch target) */
+  --sk-size-key: 48px; /* Keyboard key height */
+  --sk-size-button: 48px; /* Button height */
+  --sk-size-button-lg: 58px; /* Large button height */
+  --sk-size-field: 60px; /* Input height */
+
+  /* Border widths. */
+  --sk-border-hairline: 1px; /* Dividers, table rules */
+  --sk-border-strong: 2px; /* Empty outlines, footer rule, dialog text area */
+  --sk-border-focus: 3px; /* Focus ring, selected skin */
+
+  /* Shadows. */
+  --sk-shadow-cap:
+    inset 0 -5px 0 var(--sk-cap-edge), 0 2px 0 var(--sk-lip); /* Raised button, input */
+  --sk-shadow-cap-accent:
+    inset 0 -5px 0 var(--sk-accent-edge), 0 2px 0 var(--sk-lip); /* Raised accent button */
+  --sk-shadow-cap-danger:
+    inset 0 -5px 0 var(--sk-danger-edge), 0 2px 0 var(--sk-lip); /* Raised danger button */
+  --sk-shadow-option: inset 0 -5px 0 var(--sk-cap-edge); /* Unselected option on the page */
+  --sk-shadow-option-panel: inset 0 -5px 0 var(--sk-danger-edge); /* Unselected option on a panel or keyboard */
+  --sk-shadow-key: inset 0 -6px 0 var(--sk-key-edge); /* Resting key */
+  --sk-shadow-key-down: inset 0 0 0 var(--sk-key-edge); /* Pressed key */
+  --sk-shadow-card:
+    inset 0 -10px 0 var(--sk-cap-edge), 0 3px 0 var(--sk-lip); /* Practice card, code tile, podium */
+  --sk-shadow-case: 0 18px 30px -18px rgba(30, 42, 48, 0.55); /* Under the keyboard and race panel */
+  --sk-shadow-popover:
+    0 2px 0 var(--sk-lip), 0 20px 34px -14px rgba(30, 42, 48, 0.5); /* Account menu, keyboard menu */
+  --sk-shadow-ring: 0 0 0 3px var(--sk-ink); /* Selected skin, next code box */
+
+  /* Motion: time. */
+  --sk-duration-press: 80ms; /* Key and button press */
+  --sk-duration-caret: 90ms; /* Caret glide */
+  --sk-duration-swap: 160ms; /* Colors, car, progress bar */
+  --sk-duration-line: 240ms; /* Text moving up a line */
+  --sk-duration-theme: 260ms; /* Light to dark */
+  --sk-duration-enter: 420ms; /* Things appearing */
+
+  /* Motion: easing. */
+  --sk-ease-out: ease-out; /* Presses and colors */
+  --sk-ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1); /* Things arriving */
+  --sk-ease-pop: cubic-bezier(0.2, 1.4, 0.4, 1); /* Start race button */
+  --sk-ease-drive: linear; /* Car and progress bar */
+}
+
+:root[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+  --sk-page: #141b1f;
+  --sk-ink: #eef3f4;
+  --sk-ink-muted: #a9b8be;
+  --sk-ink-pending: #8e9ea5;
+  --sk-ink-error: #ff9186;
+  --sk-cap: #31404a;
+  --sk-cap-edge: rgba(0, 0, 0, 0.3);
+  --sk-lip: #05080a;
+  --sk-line: #34444c;
+  --sk-dialog: #202b31;
+  --sk-inset: #22303a;
+  --sk-panel: #222f37;
+  --sk-field: #141b1f;
+  --sk-veil: rgba(20, 27, 31, 0.86);
+}
+
+/* Keyboard skins. */
+:root[data-skin="midnight"] {
+  --sk-case: #2a2436;
+  --sk-key: #463d57;
+  --sk-key-ink: #ffffff;
+  --sk-key-mod: #352e44;
+  --sk-key-mod-ink: #cfc6dc;
+  --sk-key-hit: #ffb547;
+  --sk-key-hit-ink: #1c1825;
+  --sk-key-next: color-mix(in oklab, var(--sk-key-hit) 48%, var(--sk-key));
+  --sk-key-next-ink: var(--sk-key-ink);
+  --sk-key-edge: rgba(0, 0, 0, 0.28);
+}
+
+:root[data-skin="olive"] {
+  --sk-case: #4c5a46;
+  --sk-key: #f3f4ec;
+  --sk-key-ink: #22291f;
+  --sk-key-mod: #66755e;
+  --sk-key-mod-ink: #ffffff;
+  --sk-key-hit: #f0803c;
+  --sk-key-hit-ink: #22291f;
+  --sk-key-next: color-mix(in oklab, var(--sk-key-hit) 48%, var(--sk-key));
+  --sk-key-next-ink: var(--sk-key-ink);
+  --sk-key-edge: rgba(30, 42, 48, 0.16);
+}
+
+:root[data-skin="ocean"] {
+  --sk-case: #0e3b52;
+  --sk-key: #ddf0f6;
+  --sk-key-ink: #0b2c3d;
+  --sk-key-mod: #2a6a88;
+  --sk-key-mod-ink: #ffffff;
+  --sk-key-hit: #ff9e6b;
+  --sk-key-hit-ink: #0b2c3d;
+  --sk-key-next: color-mix(in oklab, var(--sk-key-hit) 48%, var(--sk-key));
+  --sk-key-next-ink: var(--sk-key-ink);
+  --sk-key-edge: rgba(30, 42, 48, 0.16);
+}
+
+:root[data-skin="berry"] {
+  --sk-case: #e79db6;
+  --sk-key: #fff6f9;
+  --sk-key-ink: #4a1530;
+  --sk-key-mod: #a83e66;
+  --sk-key-mod-ink: #ffffff;
+  --sk-key-hit: #63d2c6;
+  --sk-key-hit-ink: #123a36;
+  --sk-key-next: color-mix(in oklab, var(--sk-key-hit) 48%, var(--sk-key));
+  --sk-key-next-ink: var(--sk-key-ink);
+  --sk-key-edge: rgba(74, 21, 48, 0.14);
+}
+
+:root[data-skin="terminal"] {
+  --sk-case: #0c110e;
+  --sk-key: #1d2620;
+  --sk-key-ink: #8cf5a8;
+  --sk-key-mod: #151c18;
+  --sk-key-mod-ink: #6fbf86;
+  --sk-key-hit: #8cf5a8;
+  --sk-key-hit-ink: #0c110e;
+  --sk-key-next: color-mix(in oklab, var(--sk-key-hit) 48%, var(--sk-key));
+  --sk-key-next-ink: #ffffff;
+  --sk-key-edge: rgba(0, 0, 0, 0.4);
+}
+
+:root[data-skin="retro"] {
+  --sk-case: #8b8472;
+  --sk-key: #efe9d8;
+  --sk-key-ink: #35301f;
+  --sk-key-mod: #c0b69e;
+  --sk-key-mod-ink: #35301f;
+  --sk-key-hit: #2f6e9e;
+  --sk-key-hit-ink: #ffffff;
+  --sk-key-next: color-mix(in oklab, var(--sk-key-hit) 48%, var(--sk-key));
+  --sk-key-next-ink: #35301f;
+  --sk-key-edge: rgba(30, 42, 48, 0.16);
+}
+
+:root[data-skin="fingers"] {
+  --sk-case: #33415f;
+  --sk-key: #ffffff;
+  --sk-key-ink: #1d2740;
+  --sk-key-mod: #5b6b8e;
+  --sk-key-mod-ink: #ffffff;
+  --sk-key-hit: #ffffff;
+  --sk-key-hit-ink: #1d2740;
+  --sk-key-next: #141b2c;
+  --sk-key-next-ink: #ffffff;
+  --sk-key-edge: rgba(30, 42, 48, 0.16);
+  --sk-finger-1: #ffb9a6;
+  --sk-finger-2: #ffd98a;
+  --sk-finger-3: #a8debf;
+  --sk-finger-4: #a9cbf7;
+}
+
+/* Tailwind utilities. */
+@theme inline {
+  --font-sk: var(--sk-font);
+  --color-sk-page: var(--sk-page);
+  --color-sk-ink: var(--sk-ink);
+  --color-sk-ink-muted: var(--sk-ink-muted);
+  --color-sk-ink-pending: var(--sk-ink-pending);
+  --color-sk-ink-error: var(--sk-ink-error);
+  --color-sk-cap: var(--sk-cap);
+  --color-sk-cap-edge: var(--sk-cap-edge);
+  --color-sk-lip: var(--sk-lip);
+  --color-sk-line: var(--sk-line);
+  --color-sk-dialog: var(--sk-dialog);
+  --color-sk-inset: var(--sk-inset);
+  --color-sk-panel: var(--sk-panel);
+  --color-sk-field: var(--sk-field);
+  --color-sk-veil: var(--sk-veil);
+  --color-sk-accent: var(--sk-accent);
+  --color-sk-on-accent: var(--sk-on-accent);
+  --color-sk-accent-edge: var(--sk-accent-edge);
+  --color-sk-danger: var(--sk-danger);
+  --color-sk-danger-edge: var(--sk-danger-edge);
+  --color-sk-on-danger: var(--sk-on-danger);
+  --color-sk-panel-ink: var(--sk-panel-ink);
+  --color-sk-panel-muted: var(--sk-panel-muted);
+  --color-sk-panel-control: var(--sk-panel-control);
+  --color-sk-panel-outline: var(--sk-panel-outline);
+  --color-sk-scrim: var(--sk-scrim);
+  --color-sk-road: var(--sk-road);
+  --color-sk-road-dash: var(--sk-road-dash);
+  --color-sk-flag: var(--sk-flag);
+  --color-sk-player-1: var(--sk-player-1);
+  --color-sk-player-2: var(--sk-player-2);
+  --color-sk-player-3: var(--sk-player-3);
+  --color-sk-player-4: var(--sk-player-4);
+  --color-sk-key-bad: var(--sk-key-bad);
+  --color-sk-on-key-bad: var(--sk-on-key-bad);
+  --color-sk-heat: var(--sk-heat);
+  --color-sk-heat-0: var(--sk-heat-0);
+  --color-sk-heat-1: var(--sk-heat-1);
+  --color-sk-heat-2: var(--sk-heat-2);
+  --color-sk-heat-3: var(--sk-heat-3);
+  --color-sk-heat-4: var(--sk-heat-4);
+  --color-sk-case: var(--sk-case);
+  --color-sk-key: var(--sk-key);
+  --color-sk-key-ink: var(--sk-key-ink);
+  --color-sk-key-mod: var(--sk-key-mod);
+  --color-sk-key-mod-ink: var(--sk-key-mod-ink);
+  --color-sk-key-hit: var(--sk-key-hit);
+  --color-sk-key-hit-ink: var(--sk-key-hit-ink);
+  --color-sk-key-next: var(--sk-key-next);
+  --color-sk-key-next-ink: var(--sk-key-next-ink);
+  --color-sk-key-edge: var(--sk-key-edge);
+  --color-sk-finger-1: var(--sk-finger-1);
+  --color-sk-finger-2: var(--sk-finger-2);
+  --color-sk-finger-3: var(--sk-finger-3);
+  --color-sk-finger-4: var(--sk-finger-4);
+  --text-sk-caption: var(--sk-text-caption);
+  --text-sk-caption--line-height: var(--sk-leading-caption);
+  --text-sk-ui: var(--sk-text-ui);
+  --text-sk-ui--line-height: var(--sk-leading-ui);
+  --text-sk-body: var(--sk-text-body);
+  --text-sk-body--line-height: var(--sk-leading-body);
+  --text-sk-lead: var(--sk-text-lead);
+  --text-sk-lead--line-height: var(--sk-leading-lead);
+  --text-sk-field: var(--sk-text-field);
+  --text-sk-field--line-height: var(--sk-leading-field);
+  --text-sk-brand: var(--sk-text-brand);
+  --text-sk-brand--line-height: var(--sk-leading-brand);
+  --text-sk-heading: var(--sk-text-heading);
+  --text-sk-heading--line-height: var(--sk-leading-heading);
+  --text-sk-stat: var(--sk-text-stat);
+  --text-sk-stat--line-height: var(--sk-leading-stat);
+  --text-sk-typing: var(--sk-text-typing);
+  --text-sk-typing--line-height: var(--sk-leading-typing);
+  --text-sk-count: var(--sk-text-count);
+  --text-sk-count--line-height: var(--sk-leading-count);
+  --text-sk-count--letter-spacing: var(--sk-tracking-count);
+  --text-sk-title: var(--sk-text-title);
+  --text-sk-title--line-height: var(--sk-leading-title);
+  --text-sk-title--letter-spacing: var(--sk-tracking-title);
+  --text-sk-hero: var(--sk-text-hero);
+  --text-sk-hero--line-height: var(--sk-leading-hero);
+  --text-sk-hero--letter-spacing: var(--sk-tracking-hero);
+  --text-sk-score: var(--sk-text-score);
+  --text-sk-score--line-height: var(--sk-leading-score);
+  --text-sk-score--letter-spacing: var(--sk-tracking-score);
+  --radius-sk-bar: var(--sk-radius-bar);
+  --radius-sk-key: var(--sk-radius-key);
+  --radius-sk-badge: var(--sk-radius-badge);
+  --radius-sk-cap: var(--sk-radius-cap);
+  --radius-sk-field: var(--sk-radius-field);
+  --radius-sk-tile: var(--sk-radius-tile);
+  --radius-sk-card: var(--sk-radius-card);
+  --radius-sk-dialog: var(--sk-radius-dialog);
+  --radius-sk-case: var(--sk-radius-case);
+  --shadow-sk-cap: var(--sk-shadow-cap);
+  --shadow-sk-cap-accent: var(--sk-shadow-cap-accent);
+  --shadow-sk-cap-danger: var(--sk-shadow-cap-danger);
+  --shadow-sk-option: var(--sk-shadow-option);
+  --shadow-sk-option-panel: var(--sk-shadow-option-panel);
+  --shadow-sk-key: var(--sk-shadow-key);
+  --shadow-sk-key-down: var(--sk-shadow-key-down);
+  --shadow-sk-card: var(--sk-shadow-card);
+  --shadow-sk-case: var(--sk-shadow-case);
+  --shadow-sk-popover: var(--sk-shadow-popover);
+  --shadow-sk-ring: var(--sk-shadow-ring);
+  --spacing-sk-key-gap: var(--sk-space-key-gap);
+  --spacing-sk-sm: var(--sk-space-sm);
+  --spacing-sk-md: var(--sk-space-md);
+  --spacing-sk-lg: var(--sk-space-lg);
+  --spacing-sk-xl: var(--sk-space-xl);
+  --spacing-sk-2xl: var(--sk-space-2xl);
+  --spacing-sk-gutter: var(--sk-space-gutter);
+  --spacing-sk-case: var(--sk-space-case);
+  --spacing-sk-size-page: var(--sk-size-page);
+  --spacing-sk-size-option: var(--sk-size-option);
+  --spacing-sk-size-key: var(--sk-size-key);
+  --spacing-sk-size-button: var(--sk-size-button);
+  --spacing-sk-size-button-lg: var(--sk-size-button-lg);
+  --spacing-sk-size-field: var(--sk-size-field);
+  --ease-sk-out: var(--sk-ease-out);
+  --ease-sk-settle: var(--sk-ease-settle);
+  --ease-sk-pop: var(--sk-ease-pop);
+  --ease-sk-drive: var(--sk-ease-drive);
+  --animate-sk-rise: sk-rise var(--sk-duration-enter) var(--sk-ease-settle) backwards;
+  --animate-sk-wave: sk-wave 360ms ease-out;
+  --animate-sk-blink: sk-blink 1.1s step-end infinite;
+  --animate-sk-pop: sk-pop 320ms var(--sk-ease-pop) backwards;
+  --animate-sk-hop: sk-hop 130ms ease-out;
+  --animate-sk-skid: sk-skid 220ms ease-out;
+}
+
+@keyframes sk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes sk-wave {
+  35% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes sk-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes sk-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes sk-hop {
+  40% {
+    transform: translateY(-3px) rotate(-2deg);
+  }
+}
+
+@keyframes sk-skid {
+  25% {
+    transform: translateX(-5px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

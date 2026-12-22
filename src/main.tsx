@@ -1,10 +1,13 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
 import "./index.css";
 import App from "./App";
-import { Provider } from "react-redux";
-import { store } from "./store/store";
+import { startAppearance } from "./features/appearance";
 import { listenToAuthChanges } from "./lib/auth";
+import { store } from "./store/store";
+
+startAppearance();
 
 // Keep the Redux user in sync with Firebase auth
 listenToAuthChanges(store.dispatch);

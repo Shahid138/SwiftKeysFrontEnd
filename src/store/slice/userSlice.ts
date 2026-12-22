@@ -1,36 +1,34 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-interface UserState {
-  userName: string | null;
-  userEmail: string | null;
+export interface User {
+  name: string;
+  email: string;
+  /** False for people who only sign in with Google. */
+  hasPassword: boolean;
 }
 
-const initialState: UserState = {
-  userName: null,
-  userEmail: null,
-};
+interface UserState {
+  /** "loading" until Firebase has restored the session after a page load. */
+  status: "loading" | "ready";
+  user: User | null;
+}
+
+const initialState: UserState = { status: "loading", user: null };
 
 const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    setActiveUser: (
-      state,
-      action: PayloadAction<{ userName: string; userEmail: string | null }>
-    ) => {
-      state.userName = action.payload.userName;
-      state.userEmail = action.payload.userEmail;
-    },
-    setUserLogOutState: (state) => {
-      state.userName = null;
-      state.userEmail = null;
-    },
+    setUser: (_state, action: PayloadAction<User | null>): UserState => ({
+      status: "ready",
+      user: action.payload,
+    }),
   },
 });
 
-export const { setActiveUser, setUserLogOutState } = userSlice.actions;
+export const { setUser } = userSlice.actions;
 
-export const selectUserName = (state: { user: UserState }) => state.user.userName;
-export const selectUserEmail = (state: { user: UserState }) => state.user.userEmail;
+export const selectUser = (state: { user: UserState }) => state.user.user;
+export const selectUserLoading = (state: { user: UserState }) => state.user.status === "loading";
 
 export default userSlice.reducer;

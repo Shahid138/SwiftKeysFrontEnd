@@ -1,153 +1,83 @@
-import type { ReactNode } from "react";
-import {
-  AtSign,
-  Clock,
-  Eye,
-  EyeOff,
-  Hash,
-  Pencil,
-  Quote,
-  Type,
-  Volume2,
-  VolumeX,
-  Wrench,
-} from "lucide-react";
+import { Option } from "@/components/sk/Option";
 import type { QuoteLength, Settings, TestConfig, TestMode } from "../types";
 
+const MODES: TestMode[] = ["time", "words", "quote", "custom"];
 const TIMES = [15, 30, 60, 120];
 const WORD_COUNTS = [10, 25, 50, 100];
 const QUOTE_LENGTHS: QuoteLength[] = ["short", "medium", "long"];
 
-function Pill({
-  active,
-  onClick,
-  children,
-  title,
-}: {
-  active?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-  title?: string;
-}) {
-  return (
-    <button
-      type="button"
-      title={title}
-      aria-pressed={active}
-      onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition-colors ${
-        active ? "text-[rgb(59,207,161)]" : "text-neutral-500 hover:text-neutral-200"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-const Divider = () => <div className="mx-1 h-5 w-1 rounded-full bg-neutral-800" />;
-
 interface Props {
   config: TestConfig;
   settings: Settings;
+  pickerOpen: boolean;
   onChange: (patch: Partial<TestConfig>) => void;
   onSettingsChange: (patch: Partial<Settings>) => void;
   onEditCustom: () => void;
+  onNewTest: () => void;
+  onTogglePicker: () => void;
 }
 
+/** Test settings, shown as the top row of the keyboard. */
 export default function ConfigBar({
   config,
   settings,
+  pickerOpen,
   onChange,
   onSettingsChange,
   onEditCustom,
+  onNewTest,
+  onTogglePicker,
 }: Props) {
-  const modes: { mode: TestMode; label: string; icon: ReactNode }[] = [
-    { mode: "time", label: "time", icon: <Clock size={14} /> },
-    { mode: "words", label: "words", icon: <Type size={14} /> },
-    { mode: "quote", label: "quote", icon: <Quote size={14} /> },
-    { mode: "custom", label: "custom", icon: <Wrench size={14} /> },
-  ];
-  const hasModifiers = config.mode === "time" || config.mode === "words";
+  const { mode } = config;
+
+  const option = (label: string | number, selected: boolean | undefined, onClick: () => void) => (
+    <Option key={label} surface="keyboard" selected={selected} onClick={onClick}>
+      {label}
+    </Option>
+  );
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-y-2">
-      <div className="flex flex-wrap items-center justify-center rounded-lg bg-neutral-900/80 px-2 py-1.5">
-        {hasModifiers && (
-          <>
-            <Pill
-              active={config.punctuation}
-              onClick={() => onChange({ punctuation: !config.punctuation })}
-            >
-              <AtSign size={14} /> punctuation
-            </Pill>
-            <Pill active={config.numbers} onClick={() => onChange({ numbers: !config.numbers })}>
-              <Hash size={14} /> numbers
-            </Pill>
-            <Divider />
-          </>
+    <div
+      role="group"
+      aria-label="Test settings"
+      className="mb-[9px] flex flex-wrap gap-sk-key-gap keys-off:mb-[3px]"
+    >
+      <button
+        type="button"
+        onClick={onNewTest}
+        className="min-h-sk-size-option flex-auto rounded-sk-key bg-sk-key px-2 pb-1 text-sk-caption font-medium text-sk-key-ink shadow-sk-key transition-transform duration-(--sk-duration-press) ease-sk-out active:translate-y-[3px]"
+      >
+        esc: new test
+      </button>
+
+      {MODES.map((m) =>
+        option(m, mode === m, m === "custom" ? onEditCustom : () => onChange({ mode: m }))
+      )}
+
+      {mode === "time" &&
+        TIMES.map((t) => option(t, config.time === t, () => onChange({ time: t })))}
+      {mode === "words" &&
+        WORD_COUNTS.map((c) => option(c, config.wordCount === c, () => onChange({ wordCount: c })))}
+      {mode === "quote" &&
+        QUOTE_LENGTHS.map((l) =>
+          option(l, config.quoteLength === l, () => onChange({ quoteLength: l }))
         )}
+      {mode === "custom" && option("edit text", undefined, onEditCustom)}
 
-        {modes.map((m) => (
-          <Pill
-            key={m.mode}
-            active={config.mode === m.mode}
-            onClick={() => onChange({ mode: m.mode })}
-          >
-            {m.icon} {m.label}
-          </Pill>
-        ))}
+      {(mode === "time" || mode === "words") && (
+        <>
+          {option("punctuation", config.punctuation, () =>
+            onChange({ punctuation: !config.punctuation })
+          )}
+          {option("numbers", config.numbers, () => onChange({ numbers: !config.numbers }))}
+        </>
+      )}
 
-        <Divider />
-
-        {config.mode === "time" &&
-          TIMES.map((t) => (
-            <Pill key={t} active={config.time === t} onClick={() => onChange({ time: t })}>
-              {t}
-            </Pill>
-          ))}
-        {config.mode === "words" &&
-          WORD_COUNTS.map((c) => (
-            <Pill
-              key={c}
-              active={config.wordCount === c}
-              onClick={() => onChange({ wordCount: c })}
-            >
-              {c}
-            </Pill>
-          ))}
-        {config.mode === "quote" &&
-          QUOTE_LENGTHS.map((l) => (
-            <Pill
-              key={l}
-              active={config.quoteLength === l}
-              onClick={() => onChange({ quoteLength: l })}
-            >
-              {l}
-            </Pill>
-          ))}
-        {config.mode === "custom" && (
-          <Pill onClick={onEditCustom}>
-            <Pencil size={14} /> edit text
-          </Pill>
-        )}
-      </div>
-
-      <div className="ml-2 flex items-center rounded-lg bg-neutral-900/80 px-1 py-1.5">
-        <Pill
-          title={settings.sound ? "Key sounds on" : "Key sounds off"}
-          active={settings.sound}
-          onClick={() => onSettingsChange({ sound: !settings.sound })}
-        >
-          {settings.sound ? <Volume2 size={15} /> : <VolumeX size={15} />}
-        </Pill>
-        <Pill
-          title={settings.liveStats ? "Live stats shown" : "Live stats hidden"}
-          active={settings.liveStats}
-          onClick={() => onSettingsChange({ liveStats: !settings.liveStats })}
-        >
-          {settings.liveStats ? <Eye size={15} /> : <EyeOff size={15} />}
-        </Pill>
-      </div>
+      {option("key sound", settings.sound, () => onSettingsChange({ sound: !settings.sound }))}
+      {option("live stats", settings.liveStats, () =>
+        onSettingsChange({ liveStats: !settings.liveStats })
+      )}
+      {option("keyboard", pickerOpen, onTogglePicker)}
     </div>
   );
 }

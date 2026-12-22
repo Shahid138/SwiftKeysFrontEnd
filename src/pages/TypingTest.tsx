@@ -6,52 +6,56 @@ import {
   useReducer,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
-import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
-import { RotateCcw, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/sk/Button";
+import Keyboard, { type KeyTone } from "@/features/keyboard/Keyboard";
+import KeyboardPicker from "@/features/keyboard/KeyboardPicker";
+import { keyFor } from "@/features/keyboard/layout";
+import { usePressedKey } from "@/features/keyboard/usePressedKey";
 import ConfigBar from "@/features/typing/components/ConfigBar";
-import WordsDisplay from "@/features/typing/components/WordsDisplay";
-import ResultsView from "@/features/typing/components/ResultsView";
 import CustomTextModal from "@/features/typing/components/CustomTextModal";
-import { engineReducer, initialEngine } from "@/features/typing/engine";
-import { generateTest, generateWordList } from "@/features/typing/textGen";
+import ResultsView from "@/features/typing/components/ResultsView";
+import StatusLine from "@/features/typing/components/StatusLine";
+import TypingInput from "@/features/typing/components/TypingInput";
+import WordsDisplay from "@/features/typing/components/WordsDisplay";
+import { engineReducer, initialEngine, type EngineState } from "@/features/typing/engine";
 import { finalStats, liveStats } from "@/features/typing/stats";
-import { playClick } from "@/features/typing/sound";
 import {
   addToHistory,
-  clearHistory,
   configKey,
   configLabel,
+  historyStore,
   loadConfig,
   loadCustomText,
-  getHistory,
-  loadSettings,
   personalBest,
   saveConfig,
   saveCustomText,
-  saveSettings,
-  subscribeHistory,
+  settingsStore,
+  updateSettings,
 } from "@/features/typing/storage";
-import type { Settings, TestConfig } from "@/features/typing/types";
-
-const now = () => performance.now();
-
-const Kbd = ({ children }: { children: string }) => (
-  <kbd className="rounded bg-neutral-800 px-1.5 py-0.5 text-xs text-neutral-300">{children}</kbd>
-);
+import { generateTest, generateWordList } from "@/features/typing/textGen";
+import type { TestConfig } from "@/features/typing/types";
+import { useTypingInput } from "@/features/typing/useTypingInput";
+import { useLocalStore } from "@/lib/useLocalStore";
 
 /** Stable id for a run, so the saved result can be found again during render. */
 const runId = (startedAt: number) => `run-${Math.round(performance.timeOrigin + startedAt)}`;
 
+/** The key to press next. */
+function nextKey(s: EngineState): string {
+  const target = s.words[s.typed.length] ?? "";
+  return s.input.length >= target.length ? " " : keyFor(target[s.input.length]);
+}
+
 const TypingTest = () => {
   const [config, setConfig] = useState<TestConfig>(loadConfig);
-  const [settings, setSettings] = useState<Settings>(loadSettings);
   const [customText, setCustomText] = useState<string>(loadCustomText);
-  const history = useSyncExternalStore(subscribeHistory, getHistory);
-  const [showCustomModal, setShowCustomModal] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const settings = useLocalStore(settingsStore);
+  const history = useLocalStore(historyStore);
+  const [editingText, setEditingText] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
+  const { pressed, press, release } = usePressedKey();
 
   const [state, dispatch] = useReducer(engineReducer, undefined, () => {
     const t = generateTest(config, customText);
@@ -64,25 +68,30 @@ const TypingTest = () => {
     stateRef.current = state;
   });
 
-  const focusInput = useCallback(() => inputRef.current?.focus(), []);
+  const { focused, inputProps } = useTypingInput({
+    state,
+    dispatch,
+    sound: settings.sound,
+    onPress: press,
+  });
+
+  const focusInput = useCallback(() => inputRef.current?.focus({ preventScroll: true }), []);
+  useEffect(focusInput, [focusInput]);
 
   const startTest = useCallback(
     (cfg: TestConfig, text: string, repeat = false) => {
       const s = stateRef.current;
-      if (repeat) {
-        dispatch({ type: "reset", words: s.words, source: s.source, timeLimit: s.timeLimit });
-      } else {
-        const t = generateTest(cfg, text, s.words.join(" "));
-        dispatch({
-          type: "reset",
-          words: t.words,
-          source: t.source,
-          timeLimit: cfg.mode === "time" ? cfg.time : null,
-        });
-      }
+      const next = repeat ? s : generateTest(cfg, text, s.words.join(" "));
+      dispatch({
+        type: "reset",
+        words: next.words,
+        source: next.source,
+        timeLimit: cfg.mode === "time" ? cfg.time : null,
+      });
+      release();
       requestAnimationFrame(focusInput);
     },
-    [focusInput]
+    [focusInput, release]
   );
 
   const newTest = useCallback(
@@ -91,12 +100,11 @@ const TypingTest = () => {
   );
 
   useEffect(() => saveConfig(config), [config]);
-  useEffect(() => saveSettings(settings), [settings]);
 
   // Timer.
   useEffect(() => {
     if (state.status !== "running") return;
-    const id = window.setInterval(() => dispatch({ type: "tick", now: now() }), 100);
+    const id = window.setInterval(() => dispatch({ type: "tick", now: performance.now() }), 100);
     return () => window.clearInterval(id);
   }, [state.status]);
 
@@ -133,209 +141,173 @@ const TypingTest = () => {
       consistency: stats.consistency,
       duration: stats.duration,
       chars: stats.chars,
+      keys: stats.keys,
     });
   }, [stats, currentRunId, config]);
 
-  // Personal best, derived from history: compare this run with earlier runs of the same config.
-  const pbInfo = useMemo(() => {
+  // Compare this run with earlier runs of the same test.
+  const verdict = useMemo(() => {
     const result = history.find((r) => r.id === currentRunId);
-    if (!result) return { isPb: false, previous: undefined };
-    const previous = personalBest(
-      history.filter((r) => r.id !== result.id && r.date <= result.date),
-      result.configKey
-    );
-    return { isPb: !previous || result.wpm > previous.wpm, previous: previous?.wpm };
+    if (!result) return "Too short to save";
+    const earlier = history.filter((r) => r.id !== result.id && r.date <= result.date);
+    const best = personalBest(earlier, result.configKey);
+    if (!best) return `First result for ${result.label}`;
+    const previous = Math.round(best.wpm);
+    return result.wpm > best.wpm ? `New best, up from ${previous}` : `Your best is ${previous}`;
   }, [history, currentRunId]);
 
-  // Global shortcuts.
+  // Page shortcuts. Dialogs keep their own keys to themselves.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showCustomModal) return;
+      if (editingText) return;
       setCapsLock(e.getModifierState?.("CapsLock") ?? false);
 
-      if (e.key === "Tab" || e.key === "Escape") {
+      const { status } = stateRef.current;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      const inTypingInput = target !== null && target === inputRef.current;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (pickerOpen) setPickerOpen(false);
+        else newTest();
+        return;
+      }
+      // Before and after a test Tab moves focus as usual, so nothing is out of reach.
+      if (e.key === "Tab" && !e.shiftKey && inTypingInput && status === "running") {
         e.preventDefault();
         newTest();
         return;
       }
-      const s = stateRef.current;
-      if (s.status === "finished" && e.key === "Enter") {
+      const onControl = target?.closest("a, button") != null;
+      if (e.key === "Enter" && status === "finished" && !onControl) {
         e.preventDefault();
         newTest();
         return;
       }
-      const target = e.target as HTMLElement | null;
-      const typingElsewhere =
-        target && target !== inputRef.current && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-      if (
-        !typingElsewhere &&
-        s.status !== "finished" &&
-        document.activeElement !== inputRef.current &&
-        e.key.length === 1 &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        !e.altKey
-      ) {
-        focusInput();
-      }
+      const isText = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+      const activatesControl = onControl && e.key === " ";
+      if (isText && !inTypingInput && !activatesControl && status !== "finished") focusInput();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [newTest, focusInput, showCustomModal]);
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (settings.sound && value.length > state.input.length) {
-      const ch = value[value.length - 1];
-      const target = state.words[state.typed.length] ?? "";
-      playClick(ch === " " ? state.input !== target : ch !== target[value.length - 1]);
-    }
-    dispatch({ type: "input", value, now: now() });
-  };
-
-  const handleKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace" && state.input === "") {
-      e.preventDefault();
-      dispatch({ type: "backspaceWord", clear: e.ctrlKey || e.altKey || e.metaKey });
-    }
-  };
+  }, [newTest, focusInput, editingText, pickerOpen]);
 
   const updateConfig = (patch: Partial<TestConfig>) => {
     const next = { ...config, ...patch };
     setConfig(next);
     startTest(next, customText);
   };
-  const updateSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
 
   const live = liveStats(state);
-  const running = state.status === "running";
-  const finished = state.status === "finished";
-  const currentPb = personalBest(history, configKey(config));
+  const timed = state.timeLimit !== null;
+  const count = timed
+    ? `${Math.max(0, Math.ceil(state.timeLimit! - live.elapsed))}`
+    : `${state.typed.length}/${state.words.length}`;
 
-  const progress =
-    config.mode === "time"
-      ? `${Math.max(0, Math.ceil(config.time - live.elapsed))}`
-      : `${state.typed.length}/${state.words.length}`;
+  const hint = !focused
+    ? "Paused. Click the text to keep typing."
+    : state.status === "idle"
+      ? "Start typing when you are ready."
+      : "Tab or Esc for a new test.";
+
+  const missed = stats
+    ? Object.entries(stats.keys)
+        .filter(([, c]) => c.misses > 0)
+        .map(([key, c]): [string, number] => [key, c.misses])
+        .sort((a, b) => b[1] - a[1])
+    : [];
+
+  const tones: Partial<Record<string, KeyTone>> = stats
+    ? Object.fromEntries(missed.map(([key]) => [key, "bad"]))
+    : { [nextKey(state)]: "next" };
+  if (capsLock) tones.caps = "hit";
 
   return (
-    <div className="mx-auto flex min-h-[80dvh] w-full max-w-5xl flex-col px-2 pt-8">
-      {/* Config fades out while typing to keep focus on the text. */}
-      <div
-        className={`transition-opacity duration-300 ${running ? "pointer-events-none opacity-0" : "opacity-100"}`}
-        aria-hidden={running}
-      >
-        <ConfigBar
-          config={config}
-          settings={settings}
-          onChange={updateConfig}
-          onSettingsChange={updateSettings}
-          onEditCustom={() => setShowCustomModal(true)}
-        />
-      </div>
+    <div className="relative flex flex-1 flex-col justify-between gap-sk-md">
+      <TypingInput inputRef={inputRef} {...inputProps} />
 
-      <div className={`flex flex-1 flex-col ${finished ? "pt-10" : "justify-center pb-24"}`}>
-        {finished && stats ? (
+      {capsLock && (
+        <p
+          role="status"
+          className="absolute top-0 left-1/2 z-10 -translate-x-1/2 rounded-sk-key bg-sk-panel px-4 py-2 text-sk-ui text-sk-accent"
+        >
+          Caps Lock is on
+        </p>
+      )}
+
+      <div className="flex flex-1 flex-col justify-center py-sk-sm">
+        {stats ? (
           <ResultsView
             stats={stats}
-            label={configLabel(config)}
             source={state.source}
-            isPb={pbInfo.isPb}
-            previousBest={pbInfo.previous}
-            history={history}
+            verdict={verdict}
+            missed={missed}
             onNext={() => newTest()}
             onRepeat={() => newTest(true)}
-            onClearHistory={() => {
-              if (window.confirm("Clear all saved test results?")) {
-                clearHistory();
-              }
-            }}
           />
         ) : (
           <>
-            <div className="mb-3 flex h-9 items-end justify-between">
-              <div
-                className={`flex items-baseline gap-6 text-2xl text-[rgb(59,207,161)] transition-opacity duration-200 ${
-                  running ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                <span className="tabular-nums">{progress}</span>
-                {settings.liveStats && (
-                  <>
-                    <span className="text-lg tabular-nums text-neutral-500">{live.wpm} wpm</span>
-                    <span className="text-lg tabular-nums text-neutral-500">{live.accuracy}%</span>
-                  </>
-                )}
-              </div>
-              {capsLock && (
-                <div className="flex items-center gap-1.5 rounded-md bg-amber-400/10 px-3 py-1 text-sm text-amber-400">
-                  <TriangleAlert size={14} /> Caps Lock is on
-                </div>
-              )}
-            </div>
-
+            <StatusLine
+              count={count}
+              countLabel={timed ? "seconds left" : "words"}
+              live={settings.liveStats ? live : null}
+              hint={hint}
+            />
             <WordsDisplay
               words={state.words}
               typed={state.typed}
               input={state.input}
               status={state.status}
-              focused={focused}
               smoothCaret={settings.smoothCaret}
-              onFocusRequest={focusInput}
             />
-
-            <input
-              ref={inputRef}
-              value={state.input}
-              onChange={handleChange}
-              onKeyDown={handleKeyDown}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              onPaste={(e) => e.preventDefault()}
-              autoFocus
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              className="pointer-events-none absolute h-0 w-0 opacity-0"
-              aria-label="Typing input"
-            />
-
-            <div className="mt-8 flex justify-center">
-              <button
-                onClick={() => newTest()}
-                className="rounded-lg p-3 text-neutral-500 transition hover:bg-neutral-900 hover:text-neutral-100"
-                aria-label="Restart test"
-                title="Restart test"
-              >
-                <RotateCcw size={18} />
-              </button>
-            </div>
           </>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pb-6 text-xs text-neutral-500">
-        <span>
-          <Kbd>tab</Kbd> / <Kbd>esc</Kbd> new test
-        </span>
-        {finished && (
-          <span>
-            <Kbd>enter</Kbd> next test
-          </span>
+      <Keyboard
+        hideable
+        tones={tones}
+        counts={stats ? Object.fromEntries(missed) : undefined}
+        pressed={pressed}
+        wave={stats !== null}
+      >
+        {pickerOpen && (
+          <div
+            role="dialog"
+            aria-label="Keyboard"
+            className="absolute inset-x-0 bottom-[calc(100%+12px)] z-20 animate-sk-rise rounded-sk-dialog bg-sk-dialog px-[22px] pt-5 pb-6 text-sk-ink shadow-sk-popover"
+          >
+            <div className="mb-1.5 flex items-center justify-between gap-4">
+              <h2 className="text-[22px] font-semibold">Keyboard</h2>
+              <Button
+                onClick={() => {
+                  setPickerOpen(false);
+                  focusInput();
+                }}
+              >
+                Done
+              </Button>
+            </div>
+            <KeyboardPicker />
+          </div>
         )}
-        {currentPb && (
-          <span>
-            best for {configLabel(config)}:{" "}
-            <span className="text-neutral-300">{Math.round(currentPb.wpm)} wpm</span>
-          </span>
-        )}
-      </div>
+        <ConfigBar
+          config={config}
+          settings={settings}
+          pickerOpen={pickerOpen}
+          onChange={updateConfig}
+          onSettingsChange={updateSettings}
+          onEditCustom={() => setEditingText(true)}
+          onNewTest={() => newTest()}
+          onTogglePicker={() => setPickerOpen((open) => !open)}
+        />
+      </Keyboard>
 
-      {showCustomModal && (
+      {editingText && (
         <CustomTextModal
           initial={customText}
           onClose={() => {
-            setShowCustomModal(false);
+            setEditingText(false);
             requestAnimationFrame(focusInput);
           }}
           onSave={(text) => {
@@ -343,7 +315,7 @@ const TypingTest = () => {
             saveCustomText(text);
             setCustomText(text);
             setConfig(next);
-            setShowCustomModal(false);
+            setEditingText(false);
             startTest(next, text);
           }}
         />

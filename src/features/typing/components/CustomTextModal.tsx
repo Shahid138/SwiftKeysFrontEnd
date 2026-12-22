@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/sk/Button";
+import Dialog from "@/components/sk/Dialog";
 
 interface Props {
   initial: string;
@@ -9,69 +10,44 @@ interface Props {
 
 export default function CustomTextModal({ initial, onSave, onClose }: Props) {
   const [text, setText] = useState(initial);
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
-
-  useEffect(() => {
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const cleaned = text.replace(/\s+/g, " ").trim();
 
   const save = () => {
-    const cleaned = text.replace(/\s+/g, " ").trim();
     if (cleaned) onSave(cleaned);
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="custom-text-title"
-        className="w-full max-w-2xl rounded-xl border border-neutral-800 bg-[rgb(28,28,27)] p-6 shadow-2xl"
-      >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 id="custom-text-title" className="text-lg text-neutral-100">
-            Custom text
-          </h2>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="text-neutral-500 hover:text-neutral-200"
-          >
-            <X size={18} />
-          </button>
-        </div>
+    <Dialog labelledBy="custom-text-title" wide onClose={onClose}>
+      <div className="flex flex-col gap-3.5">
+        <label id="custom-text-title" htmlFor="custom-text" className="text-sk-brand font-semibold">
+          Type your own text
+        </label>
         <textarea
-          ref={ref}
+          id="custom-text"
+          data-autofocus
+          rows={6}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();
           }}
-          rows={8}
           spellCheck={false}
-          placeholder="Paste or write the text you want to practice…"
-          className="w-full resize-y rounded-lg border border-neutral-800 bg-neutral-900 p-3 text-neutral-100 outline-hidden placeholder:text-neutral-600 focus:border-[rgb(59,207,161)]/60"
+          placeholder="Paste or write the text you want to practice"
+          className="w-full resize-y rounded-sk-cap border-2 border-sk-ink-muted bg-sk-field p-3.5 placeholder:text-sk-ink-muted"
         />
-        <div className="mt-4 flex items-center justify-between">
-          <span className="text-sm text-neutral-500">
-            {wordCount} words · line breaks become spaces
-          </span>
+        <div className="flex justify-end gap-3">
           <button
-            onClick={save}
-            disabled={!wordCount}
-            className="rounded-lg bg-[rgb(59,207,161)] px-4 py-2 text-sm font-medium text-neutral-900 transition hover:brightness-110 disabled:opacity-40"
+            type="button"
+            onClick={onClose}
+            className="min-h-sk-size-button rounded-sk-cap px-[18px] text-sk-ui"
           >
-            Save & start <span className="ml-1 opacity-60">ctrl+enter</span>
+            Cancel
           </button>
+          <Button variant="accent" onClick={save} disabled={!cleaned}>
+            Save and start
+          </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

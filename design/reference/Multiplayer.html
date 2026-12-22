@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Multiplayer</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&amp;display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          :root {
+            --bg: #dde4e5;
+            --ink: #1e2a30;
+            --mute: #4a5a62;
+            --cap: #fbfcfc;
+            --edge: rgba(30, 42, 48, 0.13);
+            --lip: #1e2a30;
+            --line: #b9c5c8;
+            --dlg: #f1f5f5;
+            --soft: #c6d1d4;
+            --panel: #2b3a42;
+            --todo: #5a6a72;
+            --err: #a8281c;
+            --field: #ffffff;
+            --veil: rgba(221, 228, 229, 0.86);
+            --on: #1e2a30;
+            --case: #2b3a42;
+            --key: #fbfcfc;
+            --key-ink: #1e2a30;
+            --mod: #526772;
+            --mod-ink: #ffffff;
+            --hit: #ffc02e;
+            --hit-ink: #1e2a30;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-theme="dark"] {
+            --bg: #141b1f;
+            --ink: #eef3f4;
+            --mute: #a9b8be;
+            --cap: #31404a;
+            --edge: rgba(0, 0, 0, 0.3);
+            --lip: #05080a;
+            --line: #34444c;
+            --dlg: #202b31;
+            --soft: #22303a;
+            --panel: #222f37;
+            --todo: #8e9ea5;
+            --err: #ff9186;
+            --field: #141b1f;
+            --veil: rgba(20, 27, 31, 0.86);
+          }
+          :root[data-skin="midnight"] {
+            --case: #2a2436;
+            --key: #463d57;
+            --key-ink: #ffffff;
+            --mod: #352e44;
+            --mod-ink: #cfc6dc;
+            --hit: #ffb547;
+            --hit-ink: #1c1825;
+            --kedge: rgba(0, 0, 0, 0.28);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="olive"] {
+            --case: #4c5a46;
+            --key: #f3f4ec;
+            --key-ink: #22291f;
+            --mod: #66755e;
+            --mod-ink: #ffffff;
+            --hit: #f0803c;
+            --hit-ink: #22291f;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="ocean"] {
+            --case: #0e3b52;
+            --key: #ddf0f6;
+            --key-ink: #0b2c3d;
+            --mod: #2a6a88;
+            --mod-ink: #ffffff;
+            --hit: #ff9e6b;
+            --hit-ink: #0b2c3d;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="berry"] {
+            --case: #e79db6;
+            --key: #fff6f9;
+            --key-ink: #4a1530;
+            --mod: #a83e66;
+            --mod-ink: #ffffff;
+            --hit: #63d2c6;
+            --hit-ink: #123a36;
+            --kedge: rgba(74, 21, 48, 0.14);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="terminal"] {
+            --case: #0c110e;
+            --key: #1d2620;
+            --key-ink: #8cf5a8;
+            --mod: #151c18;
+            --mod-ink: #6fbf86;
+            --hit: #8cf5a8;
+            --hit-ink: #0c110e;
+            --kedge: rgba(0, 0, 0, 0.4);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #ffffff;
+          }
+          :root[data-skin="retro"] {
+            --case: #8b8472;
+            --key: #efe9d8;
+            --key-ink: #35301f;
+            --mod: #c0b69e;
+            --mod-ink: #35301f;
+            --hit: #2f6e9e;
+            --hit-ink: #ffffff;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #35301f;
+          }
+          :root[data-skin="fingers"] {
+            --case: #33415f;
+            --key: #ffffff;
+            --key-ink: #1d2740;
+            --mod: #5b6b8e;
+            --mod-ink: #ffffff;
+            --hit: #ffffff;
+            --hit-ink: #1d2740;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: #141b2c;
+            --next-ink: #ffffff;
+            --f1: #ffb9a6;
+            --f2: #ffd98a;
+            --f3: #a8debf;
+            --f4: #a9cbf7;
+          }
+          body {
+            background: var(--bg);
+          }
+          .page {
+            transition:
+              background-color 260ms ease-out,
+              color 260ms ease-out;
+          }
+          .kboff {
+            display: none;
+          }
+          :root[data-keys="off"] .kb,
+          :root[data-keys="off"] .kbon {
+            display: none !important;
+          }
+          :root[data-keys="off"] .kboff {
+            display: inline-flex;
+          }
+          :root[data-keys="off"] .setrow {
+            margin-bottom: 0 !important;
+          }
+          button,
+          textarea {
+            font: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+          a {
+            color: var(--ink);
+            text-decoration: none;
+          }
+          a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 6px;
+          }
+          button:focus-visible,
+          a:focus-visible,
+          textarea:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .case button:focus-visible {
+            outline-color: #ffc02e;
+          }
+          .opt,
+          .key {
+            transition:
+              transform 80ms ease-out,
+              box-shadow 80ms ease-out,
+              background-color 160ms ease-out;
+          }
+          .opt:active {
+            transform: translateY(3px);
+          }
+          .rise {
+            animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+          }
+          @keyframes rise {
+            from {
+              opacity: 0;
+              transform: translateY(14px);
+            }
+          }
+          @keyframes wave {
+            35% {
+              transform: translateY(4px);
+            }
+          }
+          @keyframes blink {
+            50% {
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .text {
+              font-size: 26px !important;
+            }
+            .case {
+              border-radius: 14px !important;
+              padding: 8px !important;
+            }
+            .key {
+              height: 34px !important;
+            }
+            .row {
+              gap: 3px !important;
+            }
+            .leg {
+              font-size: 10px !important;
+            }
+          }
+          .cap {
+            transition: transform 80ms ease-out;
+          }
+          a.cap:hover,
+          a.plain:hover {
+            text-decoration: none;
+          }
+          .cap:active {
+            transform: translateY(3px);
+          }
+          .cap:disabled {
+            opacity: 0.55;
+            cursor: default;
+          }
+          input:focus-visible,
+          select:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .t {
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: clip;
+          }
+          .t th,
+          .t td {
+            text-align: left;
+            padding: 13px 16px 13px 0;
+            border-bottom: 1px solid var(--line);
+            font-weight: 400;
+          }
+          .t thead th {
+            color: var(--mute);
+          }
+          .t tbody tr:last-child td,
+          .t tbody tr:last-child th {
+            border-bottom: 0;
+          }
+          @keyframes hopA {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes hopB {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes skidA {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          @keyframes skidB {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          .dot {
+            animation: pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+          }
+          @keyframes pop {
+            from {
+              transform: scale(0.6);
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .navr {
+              gap: 0 13px !important;
+            }
+            .lk {
+              order: 3;
+              flex: 1 1 100% !important;
+            }
+            .ln {
+              margin-left: auto;
+            }
+            .h1 {
+              font-size: 44px !important;
+            }
+            .wide {
+              overflow-x: auto;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            * {
+              animation: none !important;
+              transition: none !important;
+            }
+          }
+        </style>
+      </helmet>
+      <div
+        class="page"
+        style="
+          min-height: 100vh;
+          box-sizing: border-box;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: Rubik, &quot;Trebuchet MS&quot;, sans-serif;
+          font-size: 17px;
+          line-height: 1.45;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 20px 24px 28px;
+          gap: 20px;
+          position: relative;
+        "
+      >
+        <dc-import
+          name="Nav"
+          active="race"
+          user="{{ true }}"
+          menu="{{ false }}"
+          hint-size="100%,44px"
+          style="width: 100%; max-width: 1080px"
+        ></dc-import>
+        <main
+          style="
+            position: relative;
+            width: 100%;
+            max-width: 1080px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            padding-top: 20px;
+          "
+        >
+          <div>
+            <h1
+              class="h1"
+              style="
+                margin: 0;
+                font-size: 52px;
+                line-height: 1.08;
+                font-weight: 600;
+                letter-spacing: -0.02em;
+              "
+            >
+              Race your friends
+            </h1>
+            <p style="margin: 10px 0 0; max-width: 560px; color: var(--mute); font-size: 18px">
+              Everyone types the same text. First to finish wins.
+            </p>
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+              gap: 24px;
+            "
+          >
+            <section
+              style="
+                box-sizing: border-box;
+                padding: 26px;
+                border-radius: 22px;
+                background: var(--panel);
+                color: #ffffff;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 26px;
+              "
+            >
+              <div>
+                <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">
+                  Create a room
+                </h2>
+                <p style="margin: 8px 0 18px; color: #c6d1d5">
+                  Pick the text, then share the code.
+                </p>
+                <div
+                  role="group"
+                  aria-label="Race text"
+                  style="display: flex; flex-wrap: wrap; gap: 7px"
+                >
+                  <sc-for list="{{texts}}" as="o" hint-placeholder-count="4"
+                    ><button
+                      type="button"
+                      class="opt"
+                      aria-pressed="{{o.on}}"
+                      onClick="{{o.go}}"
+                      style="{{o.css}}"
+                    >
+                      {{o.label}}
+                    </button></sc-for
+                  >
+                </div>
+              </div>
+              <div>
+                <a
+                  class="cap"
+                  href="Room.dc.html"
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-sizing: border-box;
+                    min-height: 58px;
+                    padding: 0 28px 5px;
+                    border: 0;
+                    border-radius: 10px;
+                    font-size: 18px;
+                    background: #ffc02e;
+                    color: var(--on);
+                    font-weight: 600;
+                    box-shadow:
+                      inset 0 -5px 0 rgba(30, 42, 48, 0.16),
+                      0 2px 0 var(--lip);
+                    width: 100%;
+                  "
+                  >Create room</a
+                >
+              </div>
+            </section>
+            <section
+              style="
+                box-sizing: border-box;
+                padding: 26px;
+                border-radius: 22px;
+                background: var(--soft);
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 26px;
+              "
+            >
+              <div>
+                <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">
+                  Join with a code
+                </h2>
+                <p id="codehelp" style="margin: 8px 0 18px; color: var(--mute)">
+                  Type the 5 characters your friend sent you.
+                </p>
+                <div style="position: relative">
+                  <div aria-hidden="true" style="display: flex; gap: 10px">
+                    <sc-for list="{{caps}}" as="k" hint-placeholder-count="5"
+                      ><span style="{{k.css}}">{{k.l}}</span></sc-for
+                    >
+                  </div>
+                  <input
+                    aria-label="Room code"
+                    aria-describedby="codehelp"
+                    maxlength="5"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    value="{{code}}"
+                    onChange="{{type}}"
+                    style="
+                      position: absolute;
+                      inset: 0;
+                      width: 100%;
+                      height: 100%;
+                      box-sizing: border-box;
+                      border: 0;
+                      border-radius: 12px;
+                      background: transparent;
+                      color: transparent;
+                      caret-color: transparent;
+                      font-size: 16px;
+                    "
+                  />
+                </div>
+              </div>
+              <div>
+                <sc-if value="{{full}}" hint-placeholder-val="{{ false }}"
+                  ><a
+                    class="cap"
+                    href="Room.dc.html"
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-sizing: border-box;
+                      min-height: 58px;
+                      padding: 0 28px 5px;
+                      border: 0;
+                      border-radius: 10px;
+                      font-size: 18px;
+                      background: #ffc02e;
+                      color: var(--on);
+                      font-weight: 600;
+                      box-shadow:
+                        inset 0 -5px 0 rgba(30, 42, 48, 0.16),
+                        0 2px 0 var(--lip);
+                      width: 100%;
+                    "
+                    >Join room</a
+                  ></sc-if
+                ><sc-if value="{{part}}" hint-placeholder-val="{{ true }}"
+                  ><button
+                    type="button"
+                    class="cap"
+                    disabled="{{ true }}"
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-sizing: border-box;
+                      min-height: 58px;
+                      padding: 0 28px 5px;
+                      border: 0;
+                      border-radius: 10px;
+                      font-size: 18px;
+                      background: var(--cap);
+                      color: var(--ink);
+                      font-weight: 500;
+                      box-shadow:
+                        inset 0 -5px 0 var(--edge),
+                        0 2px 0 var(--lip);
+                      width: 100%;
+                    "
+                  >
+                    Join room
+                  </button></sc-if
+                >
+              </div>
+            </section>
+          </div>
+          <section>
+            <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">
+              Your recent races
+            </h2>
+            <div class="wide" style="margin-top: 10px">
+              <table class="t" style="width: 100%; min-width: 520px">
+                <thead>
+                  <tr>
+                    <th scope="col" style="width: 26%">When</th>
+                    <th scope="col" style="width: 38%">Against</th>
+                    <th scope="col" style="width: 18%">Place</th>
+                    <th scope="col" style="width: 18%">Speed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Today, 21:10</th>
+                    <td>Mika, Jonas, Priya</td>
+                    <td>2nd of 4</td>
+                    <td>66 wpm</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Yesterday, 19:42</th>
+                    <td>Mika</td>
+                    <td>1st of 2</td>
+                    <td>68 wpm</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">18 Dec, 22:05</th>
+                    <td>Jonas, Priya</td>
+                    <td>3rd of 3</td>
+                    <td>59 wpm</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview": {"width": 1280, "height": 900}}'
+    >
+      const face = (on, light) => 'flex: 0 1 auto; min-height: 44px; padding: 0 14px 4px; border: 0; border-radius: 8px; font-size: 15px; font-weight: 500; ' + (on ? 'background: #FFC02E; color: var(--on); transform: translateY(3px)' : light ? 'background: var(--cap); color: var(--ink); box-shadow: inset 0 -5px 0 var(--edge)' : 'background: #526772; color: #FFFFFF; box-shadow: inset 0 -5px 0 rgba(0,0,0,.2)');
+      const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      class Component extends DCLogic {
+        constructor(props) { super(props); this.state = { text: '25 words', code: '' }; }
+        renderVals() {
+          const s = this.state;
+          return {
+            code: s.code, full: s.code.length === 5, part: s.code.length < 5,
+            type: (e) => this.setState({ code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) }),
+            texts: ['25 words', '50 words', 'short quote', 'medium quote', 'long quote'].map((label) => ({ label, on: s.text === label, go: () => this.setState({ text: label }), css: face(s.text === label) })),
+            caps: Array.from({ length: 5 }, (_, i) => {
+              const l = s.code[i] || '', next = i === s.code.length;
+              return { l, css: `flex: 1 1 0; min-width: 0; height: 84px; box-sizing: border-box; padding-bottom: ${l ? 2 : 9}px; border-radius: 13px; display: grid; place-items: center; font-size: 34px; font-weight: 600; color: ${l ? 'var(--on)' : 'var(--ink)'}; background: ${l ? '#FFC02E' : 'var(--cap)'}; box-shadow: inset 0 ${l ? -2 : -10}px 0 var(--edge)${next ? ', 0 0 0 3px var(--ink)' : ''}; transform: translateY(${l ? 5 : 0}px); transition: transform 90ms ease-out, background-color 90ms ease-out, box-shadow 90ms ease-out` };
+            })
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

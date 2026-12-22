@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Home</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&amp;display=swap"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          :root {
+            --bg: #dde4e5;
+            --ink: #1e2a30;
+            --mute: #4a5a62;
+            --cap: #fbfcfc;
+            --edge: rgba(30, 42, 48, 0.13);
+            --lip: #1e2a30;
+            --line: #b9c5c8;
+            --dlg: #f1f5f5;
+            --soft: #c6d1d4;
+            --panel: #2b3a42;
+            --todo: #5a6a72;
+            --err: #a8281c;
+            --field: #ffffff;
+            --veil: rgba(221, 228, 229, 0.86);
+            --on: #1e2a30;
+            --case: #2b3a42;
+            --key: #fbfcfc;
+            --key-ink: #1e2a30;
+            --mod: #526772;
+            --mod-ink: #ffffff;
+            --hit: #ffc02e;
+            --hit-ink: #1e2a30;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-theme="dark"] {
+            --bg: #141b1f;
+            --ink: #eef3f4;
+            --mute: #a9b8be;
+            --cap: #31404a;
+            --edge: rgba(0, 0, 0, 0.3);
+            --lip: #05080a;
+            --line: #34444c;
+            --dlg: #202b31;
+            --soft: #22303a;
+            --panel: #222f37;
+            --todo: #8e9ea5;
+            --err: #ff9186;
+            --field: #141b1f;
+            --veil: rgba(20, 27, 31, 0.86);
+          }
+          :root[data-skin="midnight"] {
+            --case: #2a2436;
+            --key: #463d57;
+            --key-ink: #ffffff;
+            --mod: #352e44;
+            --mod-ink: #cfc6dc;
+            --hit: #ffb547;
+            --hit-ink: #1c1825;
+            --kedge: rgba(0, 0, 0, 0.28);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="olive"] {
+            --case: #4c5a46;
+            --key: #f3f4ec;
+            --key-ink: #22291f;
+            --mod: #66755e;
+            --mod-ink: #ffffff;
+            --hit: #f0803c;
+            --hit-ink: #22291f;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="ocean"] {
+            --case: #0e3b52;
+            --key: #ddf0f6;
+            --key-ink: #0b2c3d;
+            --mod: #2a6a88;
+            --mod-ink: #ffffff;
+            --hit: #ff9e6b;
+            --hit-ink: #0b2c3d;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="berry"] {
+            --case: #e79db6;
+            --key: #fff6f9;
+            --key-ink: #4a1530;
+            --mod: #a83e66;
+            --mod-ink: #ffffff;
+            --hit: #63d2c6;
+            --hit-ink: #123a36;
+            --kedge: rgba(74, 21, 48, 0.14);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: var(--key-ink);
+          }
+          :root[data-skin="terminal"] {
+            --case: #0c110e;
+            --key: #1d2620;
+            --key-ink: #8cf5a8;
+            --mod: #151c18;
+            --mod-ink: #6fbf86;
+            --hit: #8cf5a8;
+            --hit-ink: #0c110e;
+            --kedge: rgba(0, 0, 0, 0.4);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #ffffff;
+          }
+          :root[data-skin="retro"] {
+            --case: #8b8472;
+            --key: #efe9d8;
+            --key-ink: #35301f;
+            --mod: #c0b69e;
+            --mod-ink: #35301f;
+            --hit: #2f6e9e;
+            --hit-ink: #ffffff;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: color-mix(in oklab, var(--hit) 48%, var(--key));
+            --next-ink: #35301f;
+          }
+          :root[data-skin="fingers"] {
+            --case: #33415f;
+            --key: #ffffff;
+            --key-ink: #1d2740;
+            --mod: #5b6b8e;
+            --mod-ink: #ffffff;
+            --hit: #ffffff;
+            --hit-ink: #1d2740;
+            --kedge: rgba(30, 42, 48, 0.16);
+            --next: #141b2c;
+            --next-ink: #ffffff;
+            --f1: #ffb9a6;
+            --f2: #ffd98a;
+            --f3: #a8debf;
+            --f4: #a9cbf7;
+          }
+          body {
+            background: var(--bg);
+          }
+          .page {
+            transition:
+              background-color 260ms ease-out,
+              color 260ms ease-out;
+          }
+          .kboff {
+            display: none;
+          }
+          :root[data-keys="off"] .kb,
+          :root[data-keys="off"] .kbon {
+            display: none !important;
+          }
+          :root[data-keys="off"] .kboff {
+            display: inline-flex;
+          }
+          :root[data-keys="off"] .setrow {
+            margin-bottom: 0 !important;
+          }
+          button,
+          textarea {
+            font: inherit;
+          }
+          button {
+            cursor: pointer;
+          }
+          a {
+            color: var(--ink);
+            text-decoration: none;
+          }
+          a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 6px;
+          }
+          button:focus-visible,
+          a:focus-visible,
+          textarea:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .case button:focus-visible {
+            outline-color: #ffc02e;
+          }
+          .opt,
+          .key {
+            transition:
+              transform 80ms ease-out,
+              box-shadow 80ms ease-out,
+              background-color 160ms ease-out;
+          }
+          .opt:active {
+            transform: translateY(3px);
+          }
+          .rise {
+            animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+          }
+          @keyframes rise {
+            from {
+              opacity: 0;
+              transform: translateY(14px);
+            }
+          }
+          @keyframes wave {
+            35% {
+              transform: translateY(4px);
+            }
+          }
+          @keyframes blink {
+            50% {
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .text {
+              font-size: 26px !important;
+            }
+            .case {
+              border-radius: 14px !important;
+              padding: 8px !important;
+            }
+            .key {
+              height: 34px !important;
+            }
+            .row {
+              gap: 3px !important;
+            }
+            .leg {
+              font-size: 10px !important;
+            }
+          }
+          .cap {
+            transition: transform 80ms ease-out;
+          }
+          a.cap:hover,
+          a.plain:hover {
+            text-decoration: none;
+          }
+          .cap:active {
+            transform: translateY(3px);
+          }
+          .cap:disabled {
+            opacity: 0.55;
+            cursor: default;
+          }
+          input:focus-visible,
+          select:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 3px;
+          }
+          .t {
+            border-collapse: separate;
+            border-spacing: 0;
+            overflow: clip;
+          }
+          .t th,
+          .t td {
+            text-align: left;
+            padding: 13px 16px 13px 0;
+            border-bottom: 1px solid var(--line);
+            font-weight: 400;
+          }
+          .t thead th {
+            color: var(--mute);
+          }
+          .t tbody tr:last-child td,
+          .t tbody tr:last-child th {
+            border-bottom: 0;
+          }
+          @keyframes hopA {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes hopB {
+            40% {
+              transform: translateY(-3px) rotate(-2deg);
+            }
+          }
+          @keyframes skidA {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          @keyframes skidB {
+            25% {
+              transform: translateX(-5px);
+            }
+            60% {
+              transform: translateX(4px);
+            }
+          }
+          .dot {
+            animation: pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+          }
+          @keyframes pop {
+            from {
+              transform: scale(0.6);
+              opacity: 0;
+            }
+          }
+          @media (max-width: 760px) {
+            .navr {
+              gap: 0 13px !important;
+            }
+            .lk {
+              order: 3;
+              flex: 1 1 100% !important;
+            }
+            .ln {
+              margin-left: auto;
+            }
+            .h1 {
+              font-size: 44px !important;
+            }
+            .wide {
+              overflow-x: auto;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            * {
+              animation: none !important;
+              transition: none !important;
+            }
+          }
+        </style>
+      </helmet>
+      <div
+        class="page"
+        style="
+          min-height: 100vh;
+          box-sizing: border-box;
+          background: var(--bg);
+          color: var(--ink);
+          font-family: Rubik, &quot;Trebuchet MS&quot;, sans-serif;
+          font-size: 17px;
+          line-height: 1.45;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 20px 24px 28px;
+          gap: 20px;
+          position: relative;
+        "
+      >
+        <dc-import
+          name="Nav"
+          active="home"
+          user="{{ false }}"
+          menu="{{ false }}"
+          hint-size="100%,44px"
+          style="width: 100%; max-width: 1080px"
+        ></dc-import>
+        <main
+          style="
+            position: relative;
+            width: 100%;
+            max-width: 1080px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 72px;
+          "
+        >
+          <section style="display: flex; flex-direction: column; gap: 34px; padding-top: 18px">
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 24px 48px;
+              "
+            >
+              <h1
+                class="h1"
+                style="
+                  margin: 0;
+                  flex: 1 1 460px;
+                  max-width: 620px;
+                  font-size: 76px;
+                  line-height: 1;
+                  font-weight: 600;
+                  letter-spacing: -0.03em;
+                  text-wrap: balance;
+                "
+              >
+                Master your typing skills
+              </h1>
+              <div style="flex: 1 1 320px; max-width: 400px">
+                <p style="margin: 0 0 20px; font-size: 19px; color: var(--mute)">
+                  Practice typing, challenge friends, and track improvements with real-time stats.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px">
+                  <a
+                    class="cap"
+                    href="Main.dc.html"
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-sizing: border-box;
+                      min-height: 58px;
+                      padding: 0 28px 5px;
+                      border: 0;
+                      border-radius: 10px;
+                      font-size: 18px;
+                      background: #ffc02e;
+                      color: var(--on);
+                      font-weight: 600;
+                      box-shadow:
+                        inset 0 -5px 0 rgba(30, 42, 48, 0.16),
+                        0 2px 0 var(--lip);
+                    "
+                    >Start typing</a
+                  ><a
+                    class="cap"
+                    href="SignIn.dc.html"
+                    style="
+                      display: inline-flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-sizing: border-box;
+                      min-height: 58px;
+                      padding: 0 28px 5px;
+                      border: 0;
+                      border-radius: 10px;
+                      font-size: 18px;
+                      background: var(--cap);
+                      color: var(--ink);
+                      font-weight: 500;
+                      box-shadow:
+                        inset 0 -5px 0 var(--edge),
+                        0 2px 0 var(--lip);
+                    "
+                    >Race a friend</a
+                  >
+                </div>
+              </div>
+            </div>
+            <dc-import
+              name="Board"
+              tint="{{tint}}"
+              down="{{down}}"
+              hint-size="100%,300px"
+            ></dc-import>
+          </section>
+          <section style="display: flex; flex-direction: column; gap: 26px">
+            <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">
+              Four ways to practice
+            </h2>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+                gap: 22px;
+              "
+            >
+              <a
+                class="cap"
+                href="Main.dc.html"
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: space-between;
+                  gap: 34px;
+                  box-sizing: border-box;
+                  min-height: 176px;
+                  padding: 18px 20px 26px;
+                  border-radius: 16px;
+                  background: var(--cap);
+                  box-shadow:
+                    inset 0 -10px 0 var(--edge),
+                    0 3px 0 var(--lip);
+                "
+                ><span style="font-size: 30px; font-weight: 600">time</span
+                ><span style="color: var(--mute)">15 to 120 seconds against the clock</span></a
+              ><a
+                class="cap"
+                href="Main.dc.html"
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: space-between;
+                  gap: 34px;
+                  box-sizing: border-box;
+                  min-height: 176px;
+                  padding: 18px 20px 26px;
+                  border-radius: 16px;
+                  background: var(--cap);
+                  box-shadow:
+                    inset 0 -10px 0 var(--edge),
+                    0 3px 0 var(--lip);
+                "
+                ><span style="font-size: 30px; font-weight: 600">words</span
+                ><span style="color: var(--mute)">A set of 10, 25, 50 or 100 words</span></a
+              ><a
+                class="cap"
+                href="Main.dc.html"
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: space-between;
+                  gap: 34px;
+                  box-sizing: border-box;
+                  min-height: 176px;
+                  padding: 18px 20px 26px;
+                  border-radius: 16px;
+                  background: var(--cap);
+                  box-shadow:
+                    inset 0 -10px 0 var(--edge),
+                    0 3px 0 var(--lip);
+                "
+                ><span style="font-size: 30px; font-weight: 600">quote</span
+                ><span style="color: var(--mute)">Lines from books and well-known sayings</span></a
+              ><a
+                class="cap"
+                href="Main.dc.html"
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: space-between;
+                  gap: 34px;
+                  box-sizing: border-box;
+                  min-height: 176px;
+                  padding: 18px 20px 26px;
+                  border-radius: 16px;
+                  background: var(--cap);
+                  box-shadow:
+                    inset 0 -10px 0 var(--edge),
+                    0 3px 0 var(--lip);
+                "
+                ><span style="font-size: 30px; font-weight: 600">custom</span
+                ><span style="color: var(--mute)">Paste in any text you want to practice</span></a
+              >
+            </div>
+          </section>
+          <section
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 28px 64px;
+            "
+          >
+            <div style="flex: 1 1 300px; max-width: 360px">
+              <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">
+                Race your friends
+              </h2>
+              <p style="margin: 12px 0 20px; color: var(--mute)">
+                Share a room code and type the same text. Your car drives as fast as you type.
+              </p>
+              <a
+                class="cap"
+                href="SignIn.dc.html"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  box-sizing: border-box;
+                  min-height: 48px;
+                  padding: 0 20px 5px;
+                  border: 0;
+                  border-radius: 10px;
+                  font-size: 16px;
+                  background: var(--cap);
+                  color: var(--ink);
+                  font-weight: 500;
+                  box-shadow:
+                    inset 0 -5px 0 var(--edge),
+                    0 2px 0 var(--lip);
+                "
+                >Create a room</a
+              >
+            </div>
+            <div
+              aria-hidden="true"
+              style="
+                flex: 2 1 420px;
+                min-width: 0;
+                box-sizing: border-box;
+                padding: 18px;
+                border-radius: 20px;
+                background: var(--panel);
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+              "
+            >
+              <sc-for list="{{lanes}}" as="l" hint-placeholder-count="3"
+                ><div>
+                  <span
+                    style="
+                      display: block;
+                      position: relative;
+                      height: 48px;
+                      border-radius: 8px;
+                      overflow: hidden;
+                      background: #131c21;
+                    "
+                    ><span
+                      style="
+                        position: absolute;
+                        left: 14px;
+                        right: 30px;
+                        top: 50%;
+                        height: 3px;
+                        margin-top: 4px;
+                        background: repeating-linear-gradient(
+                          90deg,
+                          #8a989e 0 22px,
+                          transparent 22px 44px
+                        );
+                      "
+                    ></span
+                    ><span
+                      style="
+                        position: absolute;
+                        right: 6px;
+                        top: 0;
+                        bottom: 0;
+                        width: 18px;
+                        background: repeating-conic-gradient(#fbfcfd 0 25%, #131c21 0 50%) 0 0 /
+                          12px 12px;
+                      "
+                    ></span
+                    ><span style="position: absolute; left: {{l.x}}; bottom: 5px; width: 72px"
+                      ><svg
+                        aria-hidden="true"
+                        viewBox="0 0 92 47"
+                        style="display: block; width: 72px; height: 37px; overflow: visible"
+                      >
+                        <path
+                          d="M4 34V24Q4 18 10 17L20 15L30 5Q32 3 35 3H55Q58 3 60 5L70 15L83 18Q89 19 89 25V34Q89 37 86 37H7Q4 37 4 34Z"
+                          fill="{{l.color}}"
+                        ></path>
+                        <path
+                          d="M4 31H89V34Q89 37 86 37H7Q4 37 4 34Z"
+                          fill="rgba(30,42,48,.24)"
+                        ></path>
+                        <path d="M27 15L34 8H43V15ZM47 8H54.500L61 15H47Z" fill="#1E2A31"></path>
+                        <rect x="84" y="21" width="5" height="6" rx="2" fill="#FFF6D2"></rect>
+                        <text
+                          x="46"
+                          y="29"
+                          text-anchor="middle"
+                          font-size="13"
+                          font-weight="600"
+                          fill="#1E2A31"
+                        >
+                          {{l.initial}}
+                        </text>
+                        <g
+                          style="transform-box: fill-box; transform-origin: center; transform: rotate({{l.spin}}); transition: transform 160ms linear"
+                        >
+                          <circle
+                            cx="22"
+                            cy="37"
+                            r="8"
+                            fill="#10181C"
+                            stroke="var(--bg)"
+                            stroke-width="1.5"
+                          ></circle>
+                          <path
+                            d="M22 32V42M17 37H27"
+                            stroke="var(--bg)"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                          ></path>
+                        </g>
+                        <g
+                          style="transform-box: fill-box; transform-origin: center; transform: rotate({{l.spin}}); transition: transform 160ms linear"
+                        >
+                          <circle
+                            cx="70"
+                            cy="37"
+                            r="8"
+                            fill="#10181C"
+                            stroke="var(--bg)"
+                            stroke-width="1.5"
+                          ></circle>
+                          <path
+                            d="M70 32V42M65 37H75"
+                            stroke="var(--bg)"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                          ></path>
+                        </g></svg></span></span
+                  ><span
+                    style="
+                      display: block;
+                      height: 8px;
+                      margin-top: 6px;
+                      border-radius: 4px;
+                      overflow: hidden;
+                      background: #526772;
+                    "
+                    ><span
+                      style="display: block; height: 100%; border-radius: 4px; background: {{l.color}}; transform: translateX({{l.fill}}); transition: transform 160ms linear"
+                    ></span
+                  ></span></div
+              ></sc-for>
+            </div>
+          </section>
+          <section
+            style="
+              display: flex;
+              flex-wrap: wrap-reverse;
+              align-items: center;
+              justify-content: space-between;
+              gap: 28px 64px;
+            "
+          >
+            <div
+              aria-hidden="true"
+              style="
+                flex: 2 1 420px;
+                min-width: 0;
+                box-sizing: border-box;
+                padding: 18px;
+                border-radius: 20px;
+                background: var(--panel);
+                display: flex;
+                gap: 7px;
+              "
+            >
+              <sc-for list="{{heat}}" as="k" hint-placeholder-count="9"
+                ><span
+                  style="flex: 1 1 0; min-width: 0; height: 64px; padding-bottom: 6px; box-sizing: border-box; border-radius: 9px; display: grid; place-items: center; font-size: 20px; font-weight: 500; background: {{k.bg}}; color: {{k.fg}}; box-shadow: inset 0 -7px 0 rgba(30,42,48,.16)"
+                  >{{k.l}}</span
+                ></sc-for
+              >
+            </div>
+            <div style="flex: 1 1 300px; max-width: 360px">
+              <h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600">
+                Find the keys that slow you down
+              </h2>
+              <p style="margin: 12px 0 20px; color: var(--mute)">
+                Statistics turns your keyboard into a map of your mistakes. The redder the key, the
+                more you miss it.
+              </p>
+              <a
+                class="cap"
+                href="Stats.dc.html"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  box-sizing: border-box;
+                  min-height: 48px;
+                  padding: 0 20px 5px;
+                  border: 0;
+                  border-radius: 10px;
+                  font-size: 16px;
+                  background: var(--cap);
+                  color: var(--ink);
+                  font-weight: 500;
+                  box-shadow:
+                    inset 0 -5px 0 var(--edge),
+                    0 2px 0 var(--lip);
+                "
+                >See statistics</a
+              >
+            </div>
+          </section>
+          <footer
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: space-between;
+              gap: 8px 28px;
+              padding-top: 18px;
+              border-top: 2px solid var(--line);
+              color: var(--mute);
+            "
+          >
+            <span>SwiftKeys</span
+            ><span style="display: flex; gap: 24px"
+              ><a href="Main.dc.html">Type</a><a href="Multiplayer.dc.html">Multiplayer</a
+              ><a href="Stats.dc.html">Statistics</a></span
+            >
+          </footer>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview": {"width": 1280, "height": 1660}}'
+    >
+      // Theme, skin and keyboard visibility live on the page's root element, so every
+      // part of the screen follows them. They are remembered between screens.
+      const prefs = {
+        read(props = {}) {
+          const d = document.documentElement.dataset;
+          [['mode', 'light'], ['skin', 'classic'], ['keys', 'on']].forEach(([k, start]) => {
+            if (props[k]) d[k] = props[k];
+            else if (!d[k]) { let v = null; try { v = localStorage.getItem('swiftkeys:' + k); } catch (e) { /* storage is off */ } d[k] = v || start; }
+          });
+          prefs.paint();
+          return { mode: d.mode, skin: d.skin, keys: d.keys, theme: d.theme };
+        },
+        paint() {
+          const d = document.documentElement.dataset;
+          d.theme = d.mode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : d.mode;
+        },
+        set(k, v) {
+          document.documentElement.dataset[k] = v;
+          try { localStorage.setItem('swiftkeys:' + k, v); } catch (e) { /* storage is off */ }
+          prefs.paint();
+          dispatchEvent(new Event('swiftkeys-prefs'));
+        }
+      };
+      const face = (on, light) => 'flex: 0 1 auto; min-height: 44px; padding: 0 14px 4px; border: 0; border-radius: 8px; font-size: 15px; font-weight: 500; ' + (on ? 'background: #FFC02E; color: var(--on); transform: translateY(3px)' : light ? 'background: var(--cap); color: var(--ink); box-shadow: inset 0 -5px 0 var(--edge)' : 'background: #526772; color: #FFFFFF; box-shadow: inset 0 -5px 0 rgba(0,0,0,.2)');
+      const calm = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      class Component extends DCLogic {
+        constructor(props) { super(props); prefs.read(props); this.state = { down: null }; }
+        componentDidMount() {
+          if (calm()) return;
+          // The keyboard types the name once when the page opens.
+          let t = 700;
+          this.timers = [];
+          [...'swiftkeys'].forEach((k) => {
+            this.timers.push(setTimeout(() => this.setState({ down: k }), t), setTimeout(() => this.setState({ down: null }), t + 110));
+            t += 190;
+          });
+        }
+        componentWillUnmount() { (this.timers || []).forEach(clearTimeout); }
+        renderVals() {
+          const tint = {};
+          [...'swiftkey'].forEach((k) => { tint[k] = { bg: 'var(--hit)', fg: 'var(--hit-ink)' }; });
+          const lanes = [[72, '#FFC02E', 'A'], [54, '#8CC4E4', 'M'], [36, '#A3D3A2', 'J']].map(([n, color, initial]) => ({ color, initial, spin: '20deg', x: `calc(${n}% - 72px)`, fill: `${n - 100}%` }));
+          const shade = ['var(--cap)', '#F6CFC9', '#E98F84', '#C9311F'];
+          const heat = [...'ASDFGHJKL'].map((l, i) => { const h = [1, 0, 0, 1, 3, 2, 0, 0, 1][i]; return { l, bg: shade[h], fg: h === 3 ? '#FFFFFF' : h ? '#1E2A31' : 'var(--ink)' }; });
+          return { tint, down: this.state.down, lanes, heat };
+        }
+      }
+    </script>
+  </body>
+</html>

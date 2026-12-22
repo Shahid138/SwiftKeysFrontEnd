@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { engineReducer, initialEngine, MAX_EXTRA_CHARS, type EngineState } from "./engine";
-import { finalStats } from "./stats";
+import { finalStats, keyCounts, raceProgress } from "./stats";
 
 const type = (s: EngineState, value: string, now: number) =>
   engineReducer(s, { type: "input", value, now });
@@ -83,5 +83,52 @@ describe("finalStats", () => {
     expect(f.duration).toBe(1);
     expect(f.chars.correct).toBe(4);
     expect(f.accuracy).toBe(100);
+  });
+});
+
+describe("strict mode", () => {
+  const strict = () => initialEngine(["ab", "cd"], undefined, null, true);
+
+  it("holds a wrong word until it is fixed", () => {
+    let s = engineReducer(strict(), { type: "start", now: 0 });
+    s = type(s, "ax", 100);
+    s = type(s, "ax ", 200);
+    expect(s.typed).toEqual([]);
+    expect(raceProgress(s)).toEqual({ progress: 1 / 5, stuck: true });
+
+    s = type(s, "a", 300);
+    s = type(s, "ab", 400);
+    s = type(s, "ab ", 500);
+    expect(s.typed).toEqual(["ab"]);
+    expect(raceProgress(s)).toEqual({ progress: 3 / 5, stuck: false });
+  });
+
+  it("cannot finish on a wrong last word", () => {
+    let s = type(strict(), "ab ", 0);
+    s = type(s, "cx", 100);
+    s = type(s, "cx ", 200);
+    expect(s.status).toBe("running");
+    s = type(s, "cd", 300);
+    expect(s.status).toBe("finished");
+    expect(raceProgress(s).progress).toBe(1);
+  });
+
+  it("starts the clock before the first key", () => {
+    let s = engineReducer(strict(), { type: "start", now: 1000 });
+    s = type(s, "a", 3000);
+    expect(s.startedAt).toBe(1000);
+  });
+});
+
+describe("keyCounts", () => {
+  it("counts hits and misses by physical key", () => {
+    let s = initialEngine(["Aa?", "b"]);
+    s = type(s, "A", 0);
+    s = type(s, "Ax", 10);
+    s = type(s, "Ax?", 20);
+    expect(keyCounts(s)).toEqual({
+      a: { hits: 1, misses: 1 },
+      "/": { hits: 1, misses: 0 },
+    });
   });
 });
