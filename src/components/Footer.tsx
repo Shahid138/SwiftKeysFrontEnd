@@ -1,5 +1,5 @@
-import { Activity, Users, BarChart2, Settings, Zap, BookType, LucideIcon } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Activity, Users, BarChart2, Settings, Zap, BookType, LucideIcon } from "lucide-react";
+import { motion } from "motion/react";
 
 interface Feature {
   title: string;
@@ -19,7 +19,7 @@ function Footer() {
       icon: Activity,
       color: "text-emerald-400",
       bgHover: "hover:bg-emerald-900/10",
-      delay: 0
+      delay: 0,
     },
     {
       title: "Challenge\nFriends",
@@ -27,7 +27,7 @@ function Footer() {
       icon: Users,
       color: "text-sky-400",
       bgHover: "hover:bg-sky-900/10",
-      delay: 0.1
+      delay: 0.1,
     },
     {
       title: "Detailed\nStatistics",
@@ -35,7 +35,7 @@ function Footer() {
       icon: BarChart2,
       color: "text-yellow-400",
       bgHover: "hover:bg-yellow-900/10",
-      delay: 0.2
+      delay: 0.2,
     },
     {
       title: "Customizable\nOptions",
@@ -43,7 +43,7 @@ function Footer() {
       icon: Settings,
       color: "text-purple-400",
       bgHover: "hover:bg-purple-900/10",
-      delay: 0.3
+      delay: 0.3,
     },
     {
       title: "Minimalist\nInterface",
@@ -51,7 +51,7 @@ function Footer() {
       icon: Zap,
       color: "text-[#F2F9FF]",
       bgHover: "hover:bg-blue-900/10",
-      delay: 0.4
+      delay: 0.4,
     },
     {
       title: "Improved\nPerformance",
@@ -59,8 +59,8 @@ function Footer() {
       icon: BookType,
       color: "text-[#F4D793]",
       bgHover: "hover:bg-amber-900/10",
-      delay: 0.5
-    }
+      delay: 0.5,
+    },
   ];
 
   // Container animation variants
@@ -70,9 +70,9 @@ function Footer() {
       opacity: 1,
       transition: {
         staggerChildren: 0.1,
-        delayChildren: 0.2
-      }
-    }
+        delayChildren: 0.2,
+      },
+    },
   };
 
   // Card animation variants
@@ -85,13 +85,13 @@ function Footer() {
         type: "spring",
         stiffness: 300,
         damping: 24,
-        delay: index * 0.1
-      }
+        delay: index * 0.1,
+      },
     }),
     hover: {
       y: -5,
-      transition: { type: "spring", stiffness: 400, damping: 10 }
-    }
+      transition: { type: "spring", stiffness: 400, damping: 10 },
+    },
   };
 
   // Icon animation variants
@@ -102,9 +102,9 @@ function Footer() {
       rotate: [0, -5, 5, 0],
       transition: {
         duration: 0.6,
-        ease: "easeInOut"
-      }
-    }
+        ease: "easeInOut",
+      },
+    },
   };
 
   return (
@@ -129,7 +129,9 @@ function Footer() {
             custom={index}
             whileHover="hover"
           >
-            <motion.h3 className={`flex content-center ${feature.color} font-medium text-lg whitespace-pre-line mb-2`}>
+            <motion.h3
+              className={`flex content-center ${feature.color} font-medium text-lg whitespace-pre-line mb-2`}
+            >
               <motion.div
                 variants={iconVariants}
                 initial="initial"
@@ -155,6 +157,3 @@ function Footer() {
 }
 
 export default Footer;
-
-
-

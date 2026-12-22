@@ -4,10 +4,10 @@ import "./index.css";
 import App from "./App";
 import { Provider } from "react-redux";
 import { store } from "./store/store";
-import { initializeFirebaseAuth } from "./lib/useFirebaseAuth";
+import { listenToAuthChanges } from "./lib/auth";
 
-// Initialize Firebase auth listener with the Redux store
-initializeFirebaseAuth(store);
+// Keep the Redux user in sync with Firebase auth
+listenToAuthChanges(store.dispatch);
 
 const rootElement = document.getElementById("root");
 
@@ -22,7 +22,3 @@ createRoot(rootElement).render(
     </Provider>
   </StrictMode>
 );
-
-
-
-

@@ -14,7 +14,10 @@ const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    setActiveUser: (state, action: PayloadAction<{ userName: string; userEmail: string | null }>) => {
+    setActiveUser: (
+      state,
+      action: PayloadAction<{ userName: string; userEmail: string | null }>
+    ) => {
       state.userName = action.payload.userName;
       state.userEmail = action.payload.userEmail;
     },
@@ -31,6 +34,3 @@ export const selectUserName = (state: { user: UserState }) => state.user.userNam
 export const selectUserEmail = (state: { user: UserState }) => state.user.userEmail;
 
 export default userSlice.reducer;
-
-
-

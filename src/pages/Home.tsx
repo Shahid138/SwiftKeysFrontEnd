@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import Footer from "../components/Footer";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 const Home = () => {
   const containerVariants = {
@@ -9,9 +9,9 @@ const Home = () => {
       opacity: 1,
       transition: {
         staggerChildren: 0.2,
-        delayChildren: 0.3
-      }
-    }
+        delayChildren: 0.3,
+      },
+    },
   };
 
   const itemVariants = {
@@ -19,22 +19,22 @@ const Home = () => {
     visible: {
       y: 0,
       opacity: 1,
-      transition: { type: "spring", stiffness: 300, damping: 24 }
-    }
+      transition: { type: "spring", stiffness: 300, damping: 24 },
+    },
   };
 
   const buttonVariants = {
     hover: {
       scale: 1.05,
       backgroundColor: "rgb(5, 150, 105)",
-      transition: { type: "spring", stiffness: 400, damping: 10 }
+      transition: { type: "spring", stiffness: 400, damping: 10 },
     },
-    tap: { scale: 0.95 }
+    tap: { scale: 0.95 },
   };
 
   const arrowVariants = {
     hover: { x: 5 },
-    initial: { x: 0 }
+    initial: { x: 0 },
   };
 
   return (
@@ -44,7 +44,10 @@ const Home = () => {
       initial="hidden"
       animate="visible"
     >
-      <motion.h1 className="text-4xl sm:text-5xl font-bold text-white text-center mt-36" variants={itemVariants}>
+      <motion.h1
+        className="text-4xl sm:text-5xl font-bold text-white text-center mt-36"
+        variants={itemVariants}
+      >
         Master Your Typing Skills
       </motion.h1>
 
@@ -59,7 +62,10 @@ const Home = () => {
         </motion.p>
       </motion.div>
 
-      <motion.div className="text-center text-gray-400 text-base sm:text-lg mt-4 max-w-2xl" variants={itemVariants}>
+      <motion.div
+        className="text-center text-gray-400 text-base sm:text-lg mt-4 max-w-2xl"
+        variants={itemVariants}
+      >
         <p>Practice typing, challenge friends, and track improvements with</p>
         <p>real-time stats in a sleek, minimalist interface.</p>
       </motion.div>
@@ -96,7 +102,7 @@ const Home = () => {
       >
         Why Choose SwiftKeys?
       </motion.h2>
-      <Footer/>
+      <Footer />
     </motion.div>
   );
 };
