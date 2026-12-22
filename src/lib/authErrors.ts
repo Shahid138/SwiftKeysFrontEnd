@@ -9,6 +9,8 @@ const MESSAGES: Record<string, string> = {
   "auth/weak-password": "Password must be at least 6 characters.",
   "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
   "auth/network-request-failed": "Network error. Check your connection and try again.",
+  "auth/operation-not-allowed": "This way of signing in is switched off right now.",
+  "auth/admin-restricted-operation": "This way of signing in is switched off right now.",
   "auth/popup-blocked": "Your browser blocked the sign-in popup. Allow popups and try again.",
 };
 

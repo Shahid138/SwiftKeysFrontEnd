@@ -1,7 +1,6 @@
 /**
  * The contract between the race screens and whatever runs the race. The
- * screens only use RaceClient, so a server-backed client can replace the
- * development mock without changing them.
+ * screens only use RaceClient, so they know nothing about the connection.
  */
 
 export const RACE_TEXTS = [
@@ -30,11 +29,11 @@ export interface RacePlayer {
   /** Correct characters divided by total, 0 to 1. */
   progress: number;
   wpm: number;
-  /** 1 for the winner. Null until the player finishes. */
+  /** 1 for the winner. Null until the player finishes, or if time runs out. */
   place: number | null;
 }
 
-/** lobby: getting ready. racing: at least one player still typing. finished: everyone is done. */
+/** lobby: getting ready. racing: at least one player still typing. finished: everyone is done, or time ran out. */
 export type RacePhase = "lobby" | "countdown" | "racing" | "finished";
 
 export interface Room {
@@ -63,11 +62,17 @@ export interface RecentRace {
   wpm: number;
 }
 
-export interface RaceClient {
-  /** Whether people have to sign in before racing. */
-  readonly requiresAccount: boolean;
+/** Measured on this device. The server works out speed and place itself. */
+export interface FinishStats {
+  raw: number;
+  accuracy: number;
+  consistency: number;
+}
 
+export interface RaceClient {
   getRoom: () => Room | null;
+  /** False while a dropped connection is being restored. */
+  isConnected: () => boolean;
   subscribe: (listener: () => void) => () => void;
 
   /** Both resolve to the room code, and reject with a message fit to show. */
@@ -79,8 +84,8 @@ export interface RaceClient {
   setText: (text: RaceText) => void;
   /** Host only, once everyone is ready. */
   startRace: () => void;
-  sendProgress: (progress: number, wpm: number) => void;
-  finishRace: (wpm: number) => void;
+  sendProgress: (progress: number) => void;
+  finishRace: (stats: FinishStats) => void;
   /** Back to the lobby, for everyone. */
   returnToLobby: () => void;
   /** Same room, new text. */

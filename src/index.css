@@ -7,10 +7,35 @@
   --breakpoint-sk: 760px;
 }
 
+/* Loading. Fades in late, so quick loads don't flash. */
+@theme {
+  --animate-sk-appear: sk-appear 200ms ease-out 150ms backwards;
+
+  @keyframes sk-appear {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes sk-shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+
 /* For things that depend on the keyboard being hidden on the typing page. */
 @custom-variant keys-off (&:is(:root[data-keys="off"] *));
 
 @layer base {
+  :root {
+    --shimmer-light: color-mix(in oklab, var(--sk-cap) 55%, transparent);
+  }
+
+  :root[data-theme="dark"] {
+    --shimmer-light: color-mix(in oklab, var(--sk-ink) 14%, transparent);
+  }
+
   html {
     scrollbar-gutter: stable;
   }
@@ -55,6 +80,13 @@
   .sk-table tbody tr:last-child :is(th, td) {
     border-bottom: 0;
   }
+}
+
+/* A soft light passing over a block. With reduced motion the block stays still. */
+@utility sk-shimmer {
+  background: linear-gradient(100deg, transparent 35%, var(--shimmer-light) 50%, transparent 65%)
+    150% 0 / 250% 100% no-repeat color-mix(in oklab, currentColor 12%, transparent);
+  animation: sk-shimmer 1.4s linear infinite;
 }
 
 @utility sk-link {

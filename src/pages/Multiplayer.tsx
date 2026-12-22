@@ -4,6 +4,7 @@ import clsx from "clsx";
 import RequireUser from "@/components/RequireUser";
 import { Button } from "@/components/sk/Button";
 import { OptionGroup } from "@/components/sk/Option";
+import { Loading, Skeleton } from "@/components/sk/Skeleton";
 import PageTitle from "@/components/sk/PageTitle";
 import { panelClass } from "@/components/sk/styles";
 import { raceClient } from "@/features/race/client";
@@ -17,6 +18,9 @@ import {
   type RecentRace,
 } from "@/features/race/types";
 import { dateTimeLabel } from "@/features/stats/aggregate";
+
+const errorText = (err: unknown) =>
+  err instanceof Error ? err.message : "Something went wrong. Please try again.";
 
 const headingClass = "text-sk-heading font-semibold";
 
@@ -65,54 +69,71 @@ function CodeInput({
 
 function RecentRaces({ client }: { client: RaceClient }) {
   const [races, setRaces] = useState<RecentRace[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
     let current = true;
     client.recentRaces().then(
       (list) => current && setRaces(list),
-      () => current && setFailed(true)
+      (err: unknown) => current && setError(errorText(err))
     );
     return () => {
       current = false;
     };
-  }, [client]);
+  }, [client, attempt]);
+
+  const retry = () => {
+    setError("");
+    setAttempt((n) => n + 1);
+  };
 
   return (
     <section>
       <h2 className={headingClass}>Your recent races</h2>
-      {failed ? (
-        <p className="mt-2.5 text-sk-ink-error">We could not load your races. Try again later.</p>
-      ) : races?.length === 0 ? (
+      {error ? (
+        <div role="alert" className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p className="text-sk-ink-error">{error}</p>
+          <Button onClick={retry}>Try again</Button>
+        </div>
+      ) : !races ? (
+        <Loading label="Loading your races…" className="mt-4 flex flex-col gap-5">
+          {[0, 1, 2].map((row) => (
+            <span key={row} className="flex gap-6">
+              {["w-36", "w-44", "w-16", "w-20"].map((width) => (
+                <Skeleton key={width} className={clsx("h-5", width)} />
+              ))}
+            </span>
+          ))}
+        </Loading>
+      ) : races.length === 0 ? (
         <p className="mt-2.5 text-sk-ink-muted">Your races show up here after the first one.</p>
       ) : (
-        races && (
-          <div className="mt-2.5 overflow-x-auto">
-            <table className="sk-table min-w-[520px]">
-              <thead>
-                <tr>
-                  <th scope="col">When</th>
-                  <th scope="col">Against</th>
-                  <th scope="col">Place</th>
-                  <th scope="col">Speed</th>
+        <div className="mt-2.5 overflow-x-auto">
+          <table className="sk-table min-w-[520px]">
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Against</th>
+                <th scope="col">Place</th>
+                <th scope="col">Speed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {races.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row">{dateTimeLabel(r.date, now)}</th>
+                  <td>{r.against.join(", ")}</td>
+                  <td>
+                    {ordinal(r.place)} of {r.players}
+                  </td>
+                  <td>{r.wpm} wpm</td>
                 </tr>
-              </thead>
-              <tbody>
-                {races.map((r) => (
-                  <tr key={r.id}>
-                    <th scope="row">{dateTimeLabel(r.date, now)}</th>
-                    <td>{r.against.join(", ")}</td>
-                    <td>
-                      {ordinal(r.place)} of {r.players}
-                    </td>
-                    <td>{r.wpm} wpm</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
@@ -124,26 +145,27 @@ function Lobby({ client }: { client: RaceClient | null }) {
   const [text, setText] = useState<RaceText>("words-25");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"create" | "join" | null>(null);
+  const busy = pending !== null;
   const off = client === null;
 
   // Coming back here means you left the room.
   useEffect(() => client?.leaveRoom(), [client]);
 
-  const enter = async (getCode: Promise<string>) => {
+  const enter = async (action: "create" | "join", getCode: Promise<string>) => {
     setError("");
-    setBusy(true);
+    setPending(action);
     try {
       navigate(`/multiplayer/${await getCode}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setBusy(false);
+      setError(errorText(err));
+      setPending(null);
     }
   };
 
   const join = (e: FormEvent) => {
     e.preventDefault();
-    if (client && code.length === ROOM_CODE_LENGTH) void enter(client.joinRoom(code));
+    if (client && code.length === ROOM_CODE_LENGTH) void enter("join", client.joinRoom(code));
   };
 
   return (
@@ -174,10 +196,11 @@ function Lobby({ client }: { client: RaceClient | null }) {
             variant="accent"
             size="lg"
             className="w-full"
+            busy={pending === "create"}
             disabled={off || busy}
-            onClick={() => client && void enter(client.createRoom(text))}
+            onClick={() => client && void enter("create", client.createRoom(text))}
           >
-            Create room
+            {pending === "create" ? "Creating room…" : "Create room"}
           </Button>
         </section>
 
@@ -197,9 +220,10 @@ function Lobby({ client }: { client: RaceClient | null }) {
             size="lg"
             className="w-full"
             variant={code.length === ROOM_CODE_LENGTH ? "accent" : "plain"}
+            busy={pending === "join"}
             disabled={off || busy || code.length < ROOM_CODE_LENGTH}
           >
-            Join room
+            {pending === "join" ? "Joining…" : "Join room"}
           </Button>
         </form>
       </div>
@@ -215,12 +239,12 @@ function Lobby({ client }: { client: RaceClient | null }) {
 }
 
 const Multiplayer = () =>
-  raceClient?.requiresAccount ? (
+  raceClient ? (
     <RequireUser>
       <Lobby client={raceClient} />
     </RequireUser>
   ) : (
-    <Lobby client={raceClient} />
+    <Lobby client={null} />
   );
 
 export default Multiplayer;

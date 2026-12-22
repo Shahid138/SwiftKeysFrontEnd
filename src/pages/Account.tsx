@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import LogOutDialog from "@/components/LogOutDialog";
-import { Button } from "@/components/sk/Button";
+import { Button, ButtonLink } from "@/components/sk/Button";
 import { OptionGroup, Switch } from "@/components/sk/Option";
 import TextField from "@/components/sk/TextField";
 import { appearanceStore, updateAppearance, type Theme } from "@/features/appearance";
@@ -87,12 +87,26 @@ function ProfileForm({ user }: { user: User }) {
         </p>
       </div>
       <div className="mt-[18px] flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Button type="submit" variant="accent" disabled={busy}>
+        <Button type="submit" variant="accent" busy={busy}>
           Save name
         </Button>
         <NoteText note={note} />
       </div>
     </form>
+  );
+}
+
+function GuestSection() {
+  return (
+    <div className="mt-[34px]">
+      <Heading>Keep your races</Heading>
+      <p className="mt-2 mb-3.5 text-sk-ink-muted">
+        A guest profile only lives in this browser. Create an account to keep your name and races.
+      </p>
+      <ButtonLink to="/signin?mode=signup" state={{ from: "/account" }}>
+        Create an account
+      </ButtonLink>
+    </div>
   );
 }
 
@@ -117,7 +131,7 @@ function PasswordSection({ email }: { email: string }) {
       <Heading>Password</Heading>
       <p className="mt-2 mb-3.5 text-sk-ink-muted">We will email you a link to set a new one.</p>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Button disabled={busy} onClick={() => void send()}>
+        <Button busy={busy} onClick={() => void send()}>
           Change password
         </Button>
         <NoteText note={note} />
@@ -187,7 +201,9 @@ const Account = () => {
           </span>
           <div className="min-w-0">
             <h1 className="text-sk-count font-semibold break-words">{user.name}</h1>
-            <p className="mt-1.5 break-words text-sk-ink-muted">{user.email}</p>
+            <p className="mt-1.5 break-words text-sk-ink-muted">
+              {user.isGuest ? "Playing as a guest" : user.email}
+            </p>
           </div>
         </div>
         <Button onClick={() => setLeaving(true)}>Log out</Button>
@@ -196,6 +212,7 @@ const Account = () => {
       <div className={`${twoColumns} gap-y-10`}>
         <section>
           <ProfileForm user={user} />
+          {user.isGuest && <GuestSection />}
           {user.hasPassword && <PasswordSection email={user.email} />}
         </section>
 

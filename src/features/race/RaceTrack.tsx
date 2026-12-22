@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef } from "react";
+import { useEffect, useMemo, useReducer, useRef } from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { Button } from "@/components/sk/Button";
@@ -92,29 +92,42 @@ function RaceResult({
   standings: RacePlayer[];
   client: RaceClient;
 }) {
-  const stats = finalStats(engine);
-  const place = room.players.find((p) => p.id === room.youId)?.place;
+  const you = room.players.find((p) => p.id === room.youId);
+  const place = you?.place;
   const over = room.phase === "finished";
+  const alone = room.players.length < 2;
+  // After a reload or when time runs out, this device has no complete race to measure.
+  const stats = engine.status === "finished" ? finalStats(engine) : null;
 
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-6">
       <Podium room={room} standings={standings} />
       <div className="flex-[1_1_440px]">
         <h1 role="status" className="mb-[18px] text-sk-title font-semibold max-sk:text-[44px]">
-          {!place ? "Finished!" : place === 1 ? "You won!" : `You came ${ordinal(place)}`}
+          {!place
+            ? over
+              ? "Time's up"
+              : "Finished!"
+            : place === 1
+              ? "You won!"
+              : `You came ${ordinal(place)}`}
         </h1>
         <StatList
           className="animate-sk-rise [animation-delay:80ms]"
-          stats={[
-            { label: "Speed", value: `${Math.round(stats.wpm)} wpm` },
-            { label: "Accuracy", value: `${Math.round(stats.accuracy)}%` },
-            { label: "Raw", value: `${Math.round(stats.raw)}` },
-            { label: "Consistency", value: `${stats.consistency}%` },
-            { label: "Time", value: `${Math.round(stats.duration)}s` },
-          ]}
+          stats={
+            stats
+              ? [
+                  { label: "Speed", value: `${Math.round(stats.wpm)} wpm` },
+                  { label: "Accuracy", value: `${Math.round(stats.accuracy)}%` },
+                  { label: "Raw", value: `${Math.round(stats.raw)}` },
+                  { label: "Consistency", value: `${stats.consistency}%` },
+                  { label: "Time", value: `${Math.round(stats.duration)}s` },
+                ]
+              : [{ label: "Speed", value: `${you?.wpm ?? 0} wpm` }]
+          }
         />
         <div className="mt-[22px] flex flex-wrap items-center gap-sk-sm">
-          <Button variant="accent" disabled={!over} onClick={client.rematch}>
+          <Button variant="accent" disabled={!over || alone} onClick={client.rematch}>
             Rematch
           </Button>
           <Button disabled={!over} onClick={client.returnToLobby}>
@@ -127,6 +140,7 @@ function RaceResult({
             Leave
           </Link>
           {!over && <span className="text-sk-ink-muted">Others are still typing.</span>}
+          {over && alone && <span className="text-sk-ink-muted">Everyone else has left.</span>}
         </div>
       </div>
     </div>
@@ -146,7 +160,7 @@ export default function RaceTrack({ room, client }: { room: Room; client: RaceCl
     state,
     dispatch,
     sound: settings.sound,
-    disabled: counting,
+    disabled: counting || room.phase === "finished",
   });
 
   useEffect(() => inputRef.current?.focus({ preventScroll: true }), []);
@@ -157,7 +171,11 @@ export default function RaceTrack({ room, client }: { room: Room; client: RaceCl
     if (racing) dispatch({ type: "start", now: performance.now() });
   }, [racing]);
 
-  const running = state.status === "running";
+  const you = room.players.find((p) => p.id === room.youId);
+  const typed = state.status === "finished";
+  const done = typed || room.phase === "finished" || Boolean(you?.place);
+
+  const running = state.status === "running" && !done;
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => dispatch({ type: "tick", now: performance.now() }), 100);
@@ -166,29 +184,22 @@ export default function RaceTrack({ room, client }: { room: Room; client: RaceCl
 
   const { progress, stuck } = raceProgress(state);
   const live = liveStats(state);
-  const finished = state.status === "finished";
 
-  // Tell the others about every step forward. Speed is read when that happens.
-  const wpmRef = useRef(0);
+  // Tell the others about every step.
   useEffect(() => {
-    wpmRef.current = live.wpm;
-  }, [live.wpm]);
-  const report = useCallback(
-    (distance: number) => client.sendProgress(distance, wpmRef.current),
-    [client]
-  );
-  useEffect(() => {
-    if (running) report(progress);
-  }, [running, progress, report]);
+    if (running) client.sendProgress(progress);
+  }, [running, progress, client]);
 
-  const finalWpm = finished ? Math.round(finalStats(state).wpm) : null;
+  const final = useMemo(() => (state.status === "finished" ? finalStats(state) : null), [state]);
   useEffect(() => {
-    if (finalWpm !== null) client.finishRace(finalWpm);
-  }, [finalWpm, client]);
+    if (final) client.finishRace(final);
+  }, [final, client]);
 
   // Your own lane comes from this device, so it never lags behind your typing.
   const players = room.players.map((p) =>
-    p.id === room.youId ? { ...p, progress, wpm: finalWpm ?? live.wpm } : p
+    p.id === room.youId && (typed || !done)
+      ? { ...p, progress, wpm: final ? Math.round(final.wpm) : live.wpm }
+      : p
   );
   const standings = [...players].sort(byStanding);
 
@@ -205,7 +216,7 @@ export default function RaceTrack({ room, client }: { room: Room; client: RaceCl
       <TypingInput inputRef={inputRef} {...inputProps} />
 
       <div className="flex flex-1 flex-col justify-center">
-        {finished ? (
+        {done ? (
           <RaceResult room={room} engine={state} standings={standings} client={client} />
         ) : (
           <>
@@ -234,11 +245,11 @@ export default function RaceTrack({ room, client }: { room: Room; client: RaceCl
         aria-label="Race progress"
         className={clsx(panelClass, "flex flex-col gap-3.5 px-5 pt-[18px] pb-5 shadow-sk-case")}
       >
-        {(finished ? standings : players).map((p) => {
+        {(done ? standings : players).map((p) => {
           const you = p.id === room.youId;
           return (
             <div key={p.id} className="flex flex-wrap items-center gap-x-[18px] gap-y-1.5">
-              <span className={clsx("w-[72px] shrink-0 truncate", you && "font-semibold")}>
+              <span className={clsx("w-[92px] shrink-0 truncate", you && "font-semibold")}>
                 {you ? "You" : p.name}
               </span>
               <span

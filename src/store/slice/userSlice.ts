@@ -3,6 +3,8 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 export interface User {
   name: string;
   email: string;
+  /** Playing without an account. Guests have no email address. */
+  isGuest: boolean;
   /** False for people who only sign in with Google. */
   hasPassword: boolean;
 }

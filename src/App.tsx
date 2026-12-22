@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import RequireUser from "./components/RequireUser";
+import StatisticsSkeleton from "./features/stats/StatisticsSkeleton";
 import RootLayout from "./layouts/RootLayout";
 import Account from "./pages/Account";
 import Home from "./pages/Home";
@@ -22,7 +23,7 @@ const App = () => (
         <Route
           path="stats"
           element={
-            <Suspense fallback={null}>
+            <Suspense fallback={<StatisticsSkeleton />}>
               <Statistics />
             </Suspense>
           }

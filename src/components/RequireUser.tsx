@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { PageSkeleton } from "@/components/sk/Skeleton";
 import { useAppSelector } from "@/store/hooks";
 import { selectUser, selectUserLoading } from "@/store/slice/userSlice";
 
@@ -9,7 +10,7 @@ export default function RequireUser({ children }: { children: ReactNode }) {
   const loading = useAppSelector(selectUserLoading);
   const { pathname } = useLocation();
 
-  if (loading) return null;
+  if (loading) return <PageSkeleton />;
   if (!user) return <Navigate to="/signin" state={{ from: pathname }} replace />;
   return children;
 }

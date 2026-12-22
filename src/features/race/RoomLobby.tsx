@@ -26,7 +26,7 @@ function Seat({ player, you }: { player?: RacePlayer; you: boolean }) {
       <span>
         <span className="block truncate text-(length:--sk-text-field) font-semibold">
           {player ? player.name : "Open seat"}
-          {you && player?.name !== "You" && " (you)"}
+          {you && " (you)"}
         </span>
         <span className="block">
           {!player ? "Waiting for a friend" : player.ready ? "Ready" : "Not ready yet"}

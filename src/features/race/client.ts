@@ -1,8 +1,10 @@
-import { createMockRaceClient } from "./mockRaceClient";
+import { SERVER_URL } from "@/lib/api";
+import { createSocketRaceClient } from "./socketRaceClient";
 import type { RaceClient } from "./types";
 
 /**
- * Null means racing is not available yet, and the lobby says so. Production
- * stays null until there is a server, so nobody races simulated players.
+ * Null means racing is not available, and the lobby says so. That is the case
+ * in a production build made without VITE_API_URL.
  */
-export const raceClient: RaceClient | null = import.meta.env.DEV ? createMockRaceClient() : null;
+export const raceClient: RaceClient | null =
+  SERVER_URL || import.meta.env.DEV ? createSocketRaceClient(SERVER_URL) : null;

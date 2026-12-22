@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import clsx from "clsx";
 import { Moon, Sun, Zap } from "lucide-react";
 import LogOutDialog from "@/components/LogOutDialog";
+import { Skeleton } from "@/components/sk/Skeleton";
 import { iconButtonClass } from "@/components/sk/styles";
 import { appearanceStore, resolveTheme, updateAppearance } from "@/features/appearance";
 import { useLocalStore } from "@/lib/useLocalStore";
@@ -86,9 +87,14 @@ function UserMenu({ user, onLogOut }: { user: User; onLogOut: () => void }) {
           <div className="px-3.5 pt-2.5 pb-3">
             <div className="truncate text-sk-body font-semibold">{user.name}</div>
             <div className="truncate text-sk-caption text-sk-ink-muted" title={user.email}>
-              {user.email}
+              {user.isGuest ? "Playing as a guest" : user.email}
             </div>
           </div>
+          {user.isGuest && (
+            <Link to="/signin?mode=signup" onClick={close} className={menuItemClass}>
+              Create an account
+            </Link>
+          )}
           <Link to="/stats" onClick={close} className={menuItemClass}>
             Statistics
           </Link>
@@ -147,6 +153,7 @@ const Navbar = () => {
 
       <div className="flex items-center gap-x-6 max-sk:gap-x-3">
         <ThemeButton />
+        {loading && <Skeleton className="size-sk-size-option animate-none rounded-sk-cap" />}
         {user && <UserMenu user={user} onLogOut={() => setConfirming(true)} />}
       </div>
 
